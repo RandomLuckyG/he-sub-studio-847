@@ -1270,236 +1270,303 @@
         $("m-state").textContent = "בלוק תפוס";
         break;
       }
-      $("m-state").textContent = `מתרגם ${selectedShard.id}...`;
-
+      let effectiveConcurrency = Math.max(1, Math.min(5, parseInt($("concurrency-select")?.value || "2", 10) || 2));
+      const inFlightHashes = new Set();
+      let pauseUntilMs = 0;
       let shardFinishedCleanly = false;
-      while (running && !paused) {
-        const pending = shardRows.filter((r) => !translations.has(r.hash));
-        if (pending.length === 0) {
-          shardFinishedCleanly = true;
-          completedShardsThisSession++;
-          skippedInSession.add(selectedShard.id);
-          logLine(`COMPLETE: ${selectedShard.id} (${translations.size}/${shardRows.length} lines).`);
-          // Run 1 fast end-of-block AI Quality Audit + Auto-Polish on the volunteer's own key BEFORE upload!
-          await runEndOfBlockQualityAudit();
-          if (DRIVE_RELAY_URL && translations.size > 0) {
-            await autoUploadToDrive(buildSubmissionPayload());
-          } else if ($("chk-auto-next").checked && translations.size > 0) {
-            const p = buildSubmissionPayload();
-            if (p) {
-              const blob = new Blob([p.content], { type: "text/tab-separated-values;charset=utf-8" });
-              const a = document.createElement("a");
-              a.href = URL.createObjectURL(blob);
-              a.download = p.filename;
-              a.click();
-              URL.revokeObjectURL(a.href);
-              logLine(`Auto-downloaded ${p.filename} before moving to next shard.`);
-            }
-          }
-          break;
+      $("m-state").textContent = `מתרגם ${selectedShard.id} (${effectiveConcurrency}x)...`;
+      logLine(`[${selectedShard.id}] Starting parallel worker pool: ${effectiveConcurrency}x concurrent batches (batchSize=${batchSize}).`);
+
+      async function waitSharedCooldown() {
+        while (running && !paused && Date.now() < pauseUntilMs) {
+          const remSec = Math.max(1, Math.ceil((pauseUntilMs - Date.now()) / 1000));
+          $("m-state").textContent = `המתנה (${remSec}s)...`;
+          await new Promise((r) => setTimeout(r, 1000));
         }
+      }
 
-        const batch = pending.slice(0, batchSize);
-        const promptText = buildTranslationPrompt(batch);
+      async function runWorker(workerId) {
+        // Stagger parallel workers slightly (450ms apart) to avoid burst-rate rejections
+        if (workerId > 1) {
+          await new Promise((r) => setTimeout(r, (workerId - 1) * 450));
+        }
+        const tag = effectiveConcurrency > 1 ? `[${selectedShard.id}][W${workerId}]` : `[${selectedShard.id}]`;
 
-        try {
+        while (running && !paused) {
+          if (workerId > effectiveConcurrency) break; // stepped down due to 429 rate limit
+          if (Date.now() < pauseUntilMs) {
+            await waitSharedCooldown();
+            if (!running || paused) break;
+          }
           if (!navigator.onLine) {
             const backOnline = await waitForInternetReconnect();
             if (!backOnline) break;
           }
 
-          // Zero-waste auto-recovery: every 3 min, try upgrading back to a higher-ranked model that was 503!
-          let res = null;
-          const betterCand = pickHigherModelToRecheck();
-          if (betterCand) {
-            lastUpgradeCheckMs = Date.now();
-            logLine(`[${selectedShard.id}] Checking if top model ${betterCand.id} recovered from high demand...`);
-            try {
-              res = await callProviderLLM(promptText, betterCand.id);
-              // Top model is healthy again — upgrade back immediately!
-              overloadedModels.delete(betterCand.id);
-              $("model-select").value = betterCand.id;
-              localStorage.setItem(`g6he_model_${currentProvider}`, betterCand.id);
-              detectedTierText = "🏆 חזר אוטומטית למודל האיכותי והמהיר ביותר!";
-              detectedTierKind = "paid";
-              updateActiveModelBar();
-              logLine(`RECOVERED: ${betterCand.id} is fast & available again — upgraded automatically!`);
-            } catch (upErr) {
-              const upKind = upErr?.kind || "other";
-              if (upKind === "quota_exhausted" || upKind === "auth") {
-                quotaExhaustedModels.add(betterCand.id);
-              } else {
-                overloadedModels.set(betterCand.id, Date.now());
-              }
-              logLine(`${betterCand.id} still busy (${upKind}) — continuing immediately on ${getActiveModel()} (re-check in 3m).`);
+          // Claim a disjoint batch of pending hashes not currently in flight
+          const batch = [];
+          for (const r of shardRows) {
+            if (!translations.has(r.hash) && !inFlightHashes.has(r.hash)) {
+              batch.push(r);
+              inFlightHashes.add(r.hash);
+              if (batch.length >= batchSize) break;
             }
           }
 
-          if (!res) {
-            logLine(`[${selectedShard.id}] Sending batch of ${batch.length} lines via ${currentProvider}/${getActiveModel()}...`);
-            res = await callProviderLLM(promptText);
-          }
-          consecutive429 = 0;
-          consecutive503 = 0;
-          totalTokensUsed += res.tokens || 0;
-
-          const parsed = parseJsonArrayRobust(res.text);
-          const batchMap = new Map(batch.map((r) => [r.hash, r]));
-          let accepted = 0;
-
-          for (const item of parsed) {
-            const h = String(item?.h || item?.hash || "").trim().toLowerCase();
-            const he = String(item?.he || item?.hebrew || "").trim();
-            const orig = batchMap.get(h);
-            if (!orig) continue;
-            const qa = validateLineQA(orig.text, he);
-            if (qa.ok) {
-              translations.set(h, he);
-              accepted++;
-              linesTranslatedThisSession++;
+          if (batch.length === 0) {
+            // If other workers still have hashes in flight, wait briefly in case one fails & needs retry
+            if (inFlightHashes.size > 0) {
+              await new Promise((r) => setTimeout(r, 600));
+              continue;
             }
+            break;
           }
 
-          const missingOrFailed = batch.filter((r) => !translations.has(r.hash));
-          if (missingOrFailed.length > 0 && missingOrFailed.length <= 15 && running && !paused) {
-            retryCount += missingOrFailed.length;
-            logLine(`[${selectedShard.id}] Auto-retrying ${missingOrFailed.length} missing/tag-mismatch line(s)...`);
-            try {
-              const retryRes = await callProviderLLM(buildTranslationPrompt(missingOrFailed));
-              totalTokensUsed += retryRes.tokens || 0;
-              const retryParsed = parseJsonArrayRobust(retryRes.text);
-              const rMap = new Map(missingOrFailed.map((r) => [r.hash, r]));
-              for (const item of retryParsed) {
-                const h = String(item?.h || item?.hash || "").trim().toLowerCase();
-                const he = String(item?.he || item?.hebrew || "").trim();
-                const orig = rMap.get(h);
-                if (orig && validateLineQA(orig.text, he).ok) {
-                  translations.set(h, he);
-                  accepted++;
-                  linesTranslatedThisSession++;
+          const promptText = buildTranslationPrompt(batch);
+          let usedModel = getActiveModel();
+
+          try {
+            // Zero-waste auto-recovery (worker 1 only): every 3m try upgrading back to a top model that was 503
+            let res = null;
+            const betterCand = workerId === 1 ? pickHigherModelToRecheck() : null;
+            if (betterCand) {
+              lastUpgradeCheckMs = Date.now();
+              logLine(`${tag} Checking if top model ${betterCand.id} recovered from high demand...`);
+              try {
+                res = await callProviderLLM(promptText, betterCand.id);
+                usedModel = betterCand.id;
+                overloadedModels.delete(betterCand.id);
+                $("model-select").value = betterCand.id;
+                localStorage.setItem(`g6he_model_${currentProvider}`, betterCand.id);
+                detectedTierText = "🏆 חזר אוטומטית למודל האיכותי והמהיר ביותר!";
+                detectedTierKind = "paid";
+                updateActiveModelBar();
+                logLine(`RECOVERED: ${betterCand.id} is fast & available again — upgraded automatically!`);
+              } catch (upErr) {
+                const upKind = upErr?.kind || "other";
+                if (upKind === "quota_exhausted" || upKind === "auth") {
+                  quotaExhaustedModels.add(betterCand.id);
+                } else {
+                  overloadedModels.set(betterCand.id, Date.now());
                 }
+                logLine(`${betterCand.id} still busy (${upKind}) — continuing immediately on ${getActiveModel()} (re-check in 3m).`);
               }
-            } catch (re) {
-              logLine(`Retry pass skipped: ${re.message || re}`);
             }
-          }
 
-          saveLocalProgress();
-          updateRunMetrics();
-          renderPreviewRows();
-          logLine(`[${selectedShard.id}] Batch saved: +${accepted}/${batch.length} valid lines (tokens=${res.tokens}).`);
+            if (!res) {
+              usedModel = getActiveModel();
+              logLine(`${tag} Sending batch of ${batch.length} lines via ${currentProvider}/${usedModel}...`);
+              res = await callProviderLLM(promptText, usedModel);
+            }
+            consecutive429 = 0;
+            consecutive503 = 0;
+            totalTokensUsed += res.tokens || 0;
 
-          await new Promise((r) => setTimeout(r, 1200));
-        } catch (err) {
-          const kind = err?.kind || "other";
-          const msg = err?.message || String(err);
+            const parsed = parseJsonArrayRobust(res.text);
+            const batchMap = new Map(batch.map((r) => [r.hash, r]));
+            let accepted = 0;
 
-          if (kind === "rate_limit") {
-            consecutive429++;
-            if (consecutive429 >= 3) {
-              quotaStopped = true;
-              running = false;
-              $("m-state").textContent = "מכסה נגמרה 🟠";
-              showBanner(
-                "quota-banner",
-                `⚠️ <strong>נעצר עקב מגבלת מכסת Tokens של ${currentProvider.toUpperCase()}!</strong><br>` +
-                  `השלמת היום <b>${completedShardsThisSession}</b> בלוקים מלאים + <strong>${translations.size}/${shardRows.length}</strong> שורות (<code>PARTIAL</code>) בבלוק <strong>${selectedShard.id}</strong>.<br>` +
-                  (DRIVE_RELAY_URL
-                    ? "☁️ מעלה אוטומטית את השורות החלקיות ל-Google Drive — אף שורה לא אבדה!"
-                    : "👇 שלח עכשיו את הקובץ החלקי בשלב 4 למטה — אף שורה לא אבדה, והמתנדב הבא ימשיך בדיוק מאיפה שעצרת!")
-              );
-              logLine(`QUOTA LIMIT REACHED (3x 429). Clean PARTIAL stop at ${selectedShard.id} (${translations.size}/${shardRows.length}).`);
-              if (DRIVE_RELAY_URL && translations.size > 0) {
-                await autoUploadToDrive(buildSubmissionPayload());
+            for (const item of parsed) {
+              const h = String(item?.h || item?.hash || "").trim().toLowerCase();
+              const he = String(item?.he || item?.hebrew || "").trim();
+              const orig = batchMap.get(h);
+              if (!orig) continue;
+              const qa = validateLineQA(orig.text, he);
+              if (qa.ok) {
+                translations.set(h, he);
+                accepted++;
+                linesTranslatedThisSession++;
+              }
+            }
+
+            const missingOrFailed = batch.filter((r) => !translations.has(r.hash));
+            if (missingOrFailed.length > 0 && missingOrFailed.length <= 15 && running && !paused) {
+              retryCount += missingOrFailed.length;
+              logLine(`${tag} Auto-retrying ${missingOrFailed.length} missing/tag-mismatch line(s)...`);
+              try {
+                const retryRes = await callProviderLLM(buildTranslationPrompt(missingOrFailed));
+                totalTokensUsed += retryRes.tokens || 0;
+                const retryParsed = parseJsonArrayRobust(retryRes.text);
+                const rMap = new Map(missingOrFailed.map((r) => [r.hash, r]));
+                for (const item of retryParsed) {
+                  const h = String(item?.h || item?.hash || "").trim().toLowerCase();
+                  const he = String(item?.he || item?.hebrew || "").trim();
+                  const orig = rMap.get(h);
+                  if (orig && validateLineQA(orig.text, he).ok) {
+                    translations.set(h, he);
+                    accepted++;
+                    linesTranslatedThisSession++;
+                  }
+                }
+              } catch (re) {
+                logLine(`${tag} Retry pass skipped: ${re.message || re}`);
+              }
+            }
+
+            saveLocalProgress();
+            updateRunMetrics();
+            renderPreviewRows();
+            $("m-state").textContent = `מתרגם ${selectedShard.id} (${effectiveConcurrency}x)...`;
+            logLine(`${tag} Batch saved: +${accepted}/${batch.length} valid lines (tokens=${res.tokens}).`);
+
+            await new Promise((r) => setTimeout(r, effectiveConcurrency > 1 ? 500 : 1000));
+          } catch (err) {
+            if (!running || paused) break;
+            const kind = err?.kind || "other";
+            const msg = err?.message || String(err);
+
+            if (kind === "rate_limit") {
+              // Adaptive safety: step down concurrency automatically if hitting 429 RPM!
+              if (effectiveConcurrency > 1) {
+                effectiveConcurrency = Math.max(1, effectiveConcurrency - 1);
+                logLine(`${tag} 429 Rate Limit — stepping down parallel workers to ${effectiveConcurrency}x automatically!`);
+                pauseUntilMs = Math.max(pauseUntilMs, Date.now() + 8000);
+                retryCount++;
+                updateRunMetrics();
+                continue;
+              }
+              consecutive429++;
+              if (consecutive429 >= 3) {
+                if (running) {
+                  quotaStopped = true;
+                  running = false;
+                  $("m-state").textContent = "מכסה נגמרה 🟠";
+                  showBanner(
+                    "quota-banner",
+                    `⚠️ <strong>נעצר עקב מגבלת מכסת Tokens של ${currentProvider.toUpperCase()}!</strong><br>` +
+                      `השלמת היום <b>${completedShardsThisSession}</b> בלוקים מלאים + <strong>${translations.size}/${shardRows.length}</strong> שורות (<code>PARTIAL</code>) בבלוק <strong>${selectedShard.id}</strong>.<br>` +
+                      `☁️ מעלה אוטומטית את השורות החלקיות ל-Google Drive — אף שורה לא אבדה!`
+                  );
+                  logLine(`QUOTA LIMIT REACHED (3x 429). Clean PARTIAL stop at ${selectedShard.id} (${translations.size}/${shardRows.length}).`);
+                  if (DRIVE_RELAY_URL && translations.size > 0) {
+                    await autoUploadToDrive(buildSubmissionPayload());
+                  }
+                }
+                break;
+              }
+              const waitSec = consecutive429 === 1 ? 25 : 55;
+              retryCount++;
+              updateRunMetrics();
+              logLine(`${tag} Rate limit (429 #${consecutive429}): waiting ${waitSec}s before auto-resume...`);
+              pauseUntilMs = Math.max(pauseUntilMs, Date.now() + waitSec * 1000);
+              await waitSharedCooldown();
+              continue;
+            }
+
+            if (kind === "overloaded") {
+              consecutive503++;
+              retryCount++;
+              updateRunMetrics();
+              // Only switch once if another worker hasn't already switched away from `usedModel`
+              if (getActiveModel() === usedModel) {
+                overloadedModels.set(usedModel, Date.now());
+                lastUpgradeCheckMs = Date.now();
+                const fallback = pickNextHealthyModel(usedModel);
+                if (fallback) {
+                  consecutive503 = 0;
+                  $("model-select").value = fallback.id;
+                  localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
+                  detectedTierText = "⚡ מודל גיבוי מהיר (יבדוק חזרה לטוב ביותר עוד 3 דק')";
+                  detectedTierKind = "free";
+                  updateActiveModelBar();
+                  logLine(`Busy/slow (${msg.slice(0, 60)}) on ${usedModel} — switching immediately to ${fallback.id} (will auto-recheck in 3m)!`);
+                  await new Promise((r) => setTimeout(r, 800));
+                  continue;
+                }
+                logLine(`All models currently busy (${consecutive503}) — waiting 8s before retry...`);
+                pauseUntilMs = Math.max(pauseUntilMs, Date.now() + 8000);
+                await waitSharedCooldown();
+              }
+              continue;
+            }
+
+            if (kind === "quota_exhausted") {
+              if (getActiveModel() === usedModel) {
+                quotaExhaustedModels.add(usedModel);
+                const fallback = pickNextHealthyModel(usedModel);
+                if (fallback) {
+                  consecutive503 = 0;
+                  $("model-select").value = fallback.id;
+                  localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
+                  detectedTierText = "⚡ עבר אוטומטית למודל המשך פנוי";
+                  detectedTierKind = "free";
+                  updateActiveModelBar();
+                  logLine(`Quota hit on ${usedModel} — automatically switching to ${fallback.id} to continue seamlessly!`);
+                  await new Promise((r) => setTimeout(r, 800));
+                  continue;
+                }
+                if (running) {
+                  quotaStopped = true;
+                  running = false;
+                  $("m-state").textContent = "מכסה נגמרה 🟠";
+                  showBanner(
+                    "quota-banner",
+                    `⚠️ <strong>נגמרה מכסת הטוקנים / הקרדיט של המפתח (${escapeHtml(msg)})!</strong><br>` +
+                      `השלמת היום <b>${completedShardsThisSession}</b> בלוקים מלאים + <strong>${translations.size}/${shardRows.length}</strong> שורות (<code>PARTIAL</code>) בבלוק <strong>${selectedShard.id}</strong>.<br>` +
+                      `☁️ מעלה אוטומטית ל-Google Drive — והמתנדב הבא יקבל רק את ${shardRows.length - translations.size} השורות שנותרו!`
+                  );
+                  logLine(`QUOTA EXHAUSTED: ${msg} — saved PARTIAL ${selectedShard.id} (${translations.size}/${shardRows.length}).`);
+                  if (DRIVE_RELAY_URL && translations.size > 0) {
+                    await autoUploadToDrive(buildSubmissionPayload());
+                  }
+                }
+                break;
+              }
+              // Another worker already switched to a healthy model — retry immediately on the new model!
+              continue;
+            }
+
+            if (kind === "auth") {
+              if (running) {
+                running = false;
+                $("m-state").textContent = "שגיאת מפתח ❌";
+                showBanner("err-banner", `❌ <strong>שגיאת מפתח API:</strong> ${escapeHtml(msg)}`);
+                logLine(`AUTH ERROR: ${msg}`);
               }
               break;
             }
-            const waitSec = consecutive429 === 1 ? 25 : 55;
-            retryCount++;
-            updateRunMetrics();
-            logLine(`Rate limit (429 #${consecutive429}): waiting ${waitSec}s before auto-resume...`);
-            const okWait = await sleepCountdown(waitSec, "ממתין ל-RPM");
-            if (!okWait) break;
-            $("m-state").textContent = `מתרגם ${selectedShard.id}...`;
-            continue;
-          }
 
-          if (kind === "overloaded") {
-            consecutive503++;
-            retryCount++;
-            updateRunMetrics();
-            const curM = getActiveModel();
-            overloadedModels.set(curM, Date.now());
-            lastUpgradeCheckMs = Date.now();
-            const fallback = pickNextHealthyModel(curM);
-            if (fallback) {
-              consecutive503 = 0;
-              $("model-select").value = fallback.id;
-              localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
-              detectedTierText = "⚡ מודל גיבוי מהיר (יבדוק חזרה לטוב ביותר עוד 3 דק')";
-              detectedTierKind = "free";
-              updateActiveModelBar();
-              logLine(`Busy/slow (${msg.slice(0, 60)}) on ${curM} — switching immediately to ${fallback.id} (will auto-recheck in 3m)!`);
-              await new Promise((r) => setTimeout(r, 800));
+            if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(msg)) {
+              const backOnline = await waitForInternetReconnect();
+              if (!backOnline) break;
               continue;
             }
-            logLine(`All models currently busy (${consecutive503}) — waiting 8s before retry...`);
-            const okWait = await sleepCountdown(8, "שרת עמוס (503)");
-            if (!okWait) break;
-            $("m-state").textContent = `מתרגם ${selectedShard.id}...`;
-            continue;
-          }
 
-          if (kind === "quota_exhausted") {
-            // Smart fallback: if a model hit daily/zero quota or 404 deprecated, disqualify it & step down cleanly!
-            const curM = getActiveModel();
-            quotaExhaustedModels.add(curM);
-            const fallback = pickNextHealthyModel(curM);
-            if (fallback) {
-              consecutive503 = 0;
-              $("model-select").value = fallback.id;
-              localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
-              detectedTierText = "⚡ עבר אוטומטית למודל המשך פנוי";
-              detectedTierKind = "free";
-              updateActiveModelBar();
-              logLine(`Quota hit on ${curM} — automatically switching to ${fallback.id} to continue seamlessly!`);
-              await new Promise((r) => setTimeout(r, 1000));
-              continue;
-            }
-            quotaStopped = true;
-            running = false;
-            $("m-state").textContent = "מכסה נגמרה 🟠";
-            showBanner(
-              "quota-banner",
-              `⚠️ <strong>נגמרה מכסת הטוקנים / הקרדיט של המפתח (${escapeHtml(msg)})!</strong><br>` +
-                `השלמת היום <b>${completedShardsThisSession}</b> בלוקים מלאים + <strong>${translations.size}/${shardRows.length}</strong> שורות (<code>PARTIAL</code>) בבלוק <strong>${selectedShard.id}</strong>.<br>` +
-                `☁️ מעלה אוטומטית ל-Google Drive — והמתנדב הבא יקבל רק את ${shardRows.length - translations.size} השורות שנותרו!`
-            );
-            logLine(`QUOTA EXHAUSTED: ${msg} — saved PARTIAL ${selectedShard.id} (${translations.size}/${shardRows.length}).`);
-            if (DRIVE_RELAY_URL && translations.size > 0) {
-              await autoUploadToDrive(buildSubmissionPayload());
-            }
-            break;
+            retryCount++;
+            logLine(`${tag} Transient error (${msg}); retrying in 5s...`);
+            await new Promise((r) => setTimeout(r, 5000));
+          } finally {
+            for (const r of batch) inFlightHashes.delete(r.hash);
           }
+        }
+      }
 
-          if (kind === "auth") {
-            running = false;
-            $("m-state").textContent = "שגיאת מפתח ❌";
-            showBanner("err-banner", `❌ <strong>שגיאת מפתח API:</strong> ${escapeHtml(msg)}`);
-            logLine(`AUTH ERROR: ${msg}`);
-            break;
+      const workers = [];
+      for (let w = 1; w <= effectiveConcurrency; w++) {
+        workers.push(runWorker(w));
+      }
+      await Promise.all(workers);
+
+      if (running && !paused && shardRows.length > 0 && shardRows.every((r) => translations.has(r.hash))) {
+        shardFinishedCleanly = true;
+        completedShardsThisSession++;
+        skippedInSession.add(selectedShard.id);
+        logLine(`COMPLETE: ${selectedShard.id} (${translations.size}/${shardRows.length} lines).`);
+        // Run 1 fast end-of-block AI Quality Audit + Auto-Polish on the volunteer's own key BEFORE upload!
+        await runEndOfBlockQualityAudit();
+        if (DRIVE_RELAY_URL && translations.size > 0) {
+          await autoUploadToDrive(buildSubmissionPayload());
+        } else if ($("chk-auto-next").checked && translations.size > 0) {
+          const p = buildSubmissionPayload();
+          if (p) {
+            const blob = new Blob([p.content], { type: "text/tab-separated-values;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = p.filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+            logLine(`Auto-downloaded ${p.filename} before moving to next shard.`);
           }
-
-          if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(msg)) {
-            const backOnline = await waitForInternetReconnect();
-            if (!backOnline) break;
-            continue;
-          }
-
-          retryCount++;
-          logLine(`Transient error (${msg}); retrying in 6s...`);
-          const okWait = await sleepCountdown(6, "ניסיון חוזר");
-          if (!okWait) break;
         }
       }
 
@@ -1667,6 +1734,15 @@
       const chip = e.target.closest(".shard-chip");
       if (chip) selectShardById(chip.dataset.sid);
     });
+
+    const concSel = $("concurrency-select");
+    if (concSel) {
+      const savedConc = localStorage.getItem("g6he_concurrency");
+      if (savedConc && ["1", "2", "3", "4", "5"].includes(savedConc)) concSel.value = savedConc;
+      concSel.addEventListener("change", () => {
+        localStorage.setItem("g6he_concurrency", concSel.value);
+      });
+    }
 
     $("btn-start").addEventListener("click", runTranslationLoop);
     $("btn-pause").addEventListener("click", () => {

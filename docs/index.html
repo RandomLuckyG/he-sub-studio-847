@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>סטודיו תרגום עברי RTL — פרויקט קהילתי אוטומטי</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff5cb8'/><text x='32' y='44' font-size='34' font-weight='900' text-anchor='middle' fill='%230b0e16' font-family='Arial'>עב</text></svg>">
-  <link rel="stylesheet" href="style.css?v=20261210c">
+  <link rel="stylesheet" href="style.css?v=20261210q">
 </head>
 <body>
 <div class="container">
@@ -105,6 +105,16 @@
 
     <div class="btn-row" style="margin-top:0">
       <button class="btn btn-teal btn-lg" id="btn-start">▶ התחל תרגום אוטומטי</button>
+      <label class="inline-select" title="כמה מנות לתרגם במקביל (Threads) — אם יש עומס 429 האתר יוריד אוטומטית ל-1">
+        ⚡ במקביל:
+        <select id="concurrency-select">
+          <option value="1">1 (בטוח לחינמי)</option>
+          <option value="2" selected>2 (מהיר פי 2 — מומלץ!)</option>
+          <option value="3">3 (מהיר פי 3)</option>
+          <option value="4">4 (טורבו — Pro)</option>
+          <option value="5">5 (מקסימום — Pro)</option>
+        </select>
+      </label>
       <button class="btn btn-amber" id="btn-pause" disabled>⏸ השהה</button>
       <button class="btn btn-ghost" id="btn-refresh-claims">🔄 רענן סטטוס</button>
     </div>
@@ -191,6 +201,6 @@
   </details>
 
 </div>
-<script src="app.js?v=20261210p"></script>
+<script src="app.js?v=20261210q"></script>
 </body>
 </html>

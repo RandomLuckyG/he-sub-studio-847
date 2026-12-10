@@ -123,6 +123,17 @@ button.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-danger { background: #3b1318; border-color: #7f1d1d; color: #fca5a5; }
 .btn-lg { padding: 11px 22px; font-size: 15px; }
 
+.inline-select {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 9px; padding: 5px 11px; font-size: 13px;
+  font-weight: 700; color: var(--text);
+}
+.inline-select select {
+  width: auto; padding: 4px 8px; font-size: 13px;
+  background: #0b101d; border-color: #2c3c60;
+}
+
 .active-model-bar {
   margin-top: 12px; padding: 9px 13px; border-radius: 9px;
   background: var(--surface2); border: 1px solid var(--border);
