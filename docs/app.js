@@ -23,11 +23,13 @@
       placeholder: "AIzaSy...",
       models: [
         { id: "gemini-3.8-flash", name: "gemini-3.8-flash (⭐ מהיר + איכות הכי גבוהה!)", score: 1000, tier: "best" },
-        { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (🏆 Gemini 4 — מהיר ואיכותי)", score: 970, tier: "paid" },
-        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (⭐ מהיר + איכות גבוהה)", score: 920, tier: "best" },
-        { id: "gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite (⚡ חינמי מהיר ואיכותי)", score: 850, tier: "free" },
-        { id: "gemini-4-argon", name: "gemini-4-argon (Pro כבד יותר — איכות פרימיום)", score: 740, tier: "paid" },
-        { id: "gemini-3.1-pro-preview", name: "gemini-3.1-pro-preview (Pro כבד יותר)", score: 700, tier: "paid" },
+        { id: "gemini-3.7-flash", name: "gemini-3.7-flash (⭐ מהיר + איכות גבוהה)", score: 985, tier: "best" },
+        { id: "gemini-3.6-flash", name: "gemini-3.6-flash (⭐ מהיר מאוד — 120+ שורות/דקה!)", score: 975, tier: "best" },
+        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (⭐ מהיר + איכות גבוהה)", score: 950, tier: "best" },
+        { id: "gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite (⚡ חינמי מהיר ואיכותי)", score: 900, tier: "free" },
+        { id: "gemini-3.1-flash-lite", name: "gemini-3.1-flash-lite (⚡ חינמי מהיר)", score: 860, tier: "free" },
+        { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (Gemini 4 — איטי יותר / חושב)", score: 680, tier: "paid" },
+        { id: "gemini-4-argon", name: "gemini-4-argon (Pro כבד — ידני בלבד)", score: 650, tier: "paid" },
       ],
     },
     openai: {
@@ -223,9 +225,9 @@
       const isHydrogen = s.includes("hydrogen");
       const isHeavy = s.includes("carbon") || s.includes("neon") || s.includes("argon") || s.includes("pro") || s.includes("ultra");
       if (isFlash) { score = 880 + ver * 25; tier = "best"; }
-      else if (isHydrogen) { score = 890 + ver * 20; tier = "paid"; }
-      else if (isLite) { score = 780 + ver * 20; tier = "free"; }
-      else if (isHeavy) { score = 620 + ver * 20; tier = "paid"; } // slow overthinkers ranked below fast workhorses
+      else if (isLite) { score = 800 + ver * 20; tier = "free"; }
+      else if (isHydrogen) { score = 680; tier = "paid"; } // Gemini 4 thinks longer -> keep below fast Flash
+      else if (isHeavy) { score = 620 + ver * 15; tier = "paid"; } // slow overthinkers ranked below fast workhorses
       else { score = 700 + ver * 15; tier = "best"; }
       if (s.includes("preview") || s.includes("exp")) score -= 18;
       if (/-\d{3,}$/.test(s)) score -= 15;
@@ -374,7 +376,7 @@
       const cand = candidates[i];
       setStatus("var(--cyan)", `בודק מודל איכותי #${i + 1}: ${cand.id}...`);
       try {
-        const res = await callProviderLLM(testPrompt, cand.id);
+        const res = await callProviderLLM(testPrompt, cand.id, 12000);
         const arr = parseJsonArrayRobust(res.text);
         if (arr && arr.length >= 1) {
           $("model-select").value = cand.id;
@@ -488,10 +490,25 @@
     return { kind: "other", message: errMsg };
   }
 
-  async function callProviderLLM(promptText, modelOverride) {
+  async function callProviderLLM(promptText, modelOverride, timeoutMs = 35000) {
     const key = getApiKey();
     const model = modelOverride || getActiveModel();
     if (!key) throw { kind: "auth", message: "לא הוזן מפתח API" };
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const wrapFetch = async (url, opts) => {
+      try {
+        return await fetch(url, { ...opts, signal: ctrl.signal });
+      } catch (fe) {
+        if (fe && fe.name === "AbortError") {
+          throw { kind: "overloaded", message: `Timeout after ${Math.round(timeoutMs / 1000)}s on ${model}` };
+        }
+        throw fe;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
 
     if (currentProvider === "gemini") {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
@@ -515,7 +532,7 @@
       } else if (/gemini-3\.[6-9]-flash|gemini-3-flash/i.test(model)) {
         genCfg.thinkingConfig = { thinkingLevel: "LOW" };
       }
-      const resp = await fetch(url, {
+      const resp = await wrapFetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -553,7 +570,7 @@
       if (currentProvider === "custom" || /^gpt-4/i.test(model)) {
         payload.temperature = 0.25;
       }
-      const resp = await fetch(url, {
+      const resp = await wrapFetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -572,7 +589,7 @@
     }
 
     if (currentProvider === "claude") {
-      const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      const resp = await wrapFetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -599,6 +616,7 @@
       return { text, tokens: tok };
     }
 
+    clearTimeout(timer);
     throw { kind: "other", message: "Unknown provider" };
   }
 
@@ -1303,24 +1321,22 @@
             consecutive503++;
             retryCount++;
             updateRunMetrics();
-            if (consecutive503 >= 2) {
-              const curM = getActiveModel();
-              overloadedModels.set(curM, Date.now());
-              lastUpgradeCheckMs = Date.now();
-              const fallback = pickNextHealthyModel(curM);
-              if (fallback) {
-                consecutive503 = 0;
-                $("model-select").value = fallback.id;
-                localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
-                detectedTierText = "⚡ מודל גיבוי מהיר (יבדוק חזרה לטוב ביותר עוד 3 דק')";
-                detectedTierKind = "free";
-                updateActiveModelBar();
-                logLine(`High demand (503 x2) on ${curM} — switching to ${fallback.id} (will auto-recheck ${curM} in 3m)!`);
-                await new Promise((r) => setTimeout(r, 1000));
-                continue;
-              }
+            const curM = getActiveModel();
+            overloadedModels.set(curM, Date.now());
+            lastUpgradeCheckMs = Date.now();
+            const fallback = pickNextHealthyModel(curM);
+            if (fallback) {
+              consecutive503 = 0;
+              $("model-select").value = fallback.id;
+              localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
+              detectedTierText = "⚡ מודל גיבוי מהיר (יבדוק חזרה לטוב ביותר עוד 3 דק')";
+              detectedTierKind = "free";
+              updateActiveModelBar();
+              logLine(`Busy/slow (${msg.slice(0, 60)}) on ${curM} — switching immediately to ${fallback.id} (will auto-recheck in 3m)!`);
+              await new Promise((r) => setTimeout(r, 800));
+              continue;
             }
-            logLine(`Server high demand (503 #${consecutive503}) on ${getActiveModel()} — waiting 8s...`);
+            logLine(`All models currently busy (${consecutive503}) — waiting 8s before retry...`);
             const okWait = await sleepCountdown(8, "שרת עמוס (503)");
             if (!okWait) break;
             $("m-state").textContent = `מתרגם ${selectedShard.id}...`;
