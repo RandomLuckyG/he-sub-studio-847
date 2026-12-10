@@ -59,7 +59,9 @@
     },
   };
   const liveDiscoveredModels = { gemini: null, openai: null, claude: null };
-  const probeFailedModels = new Set();
+  const OVERLOAD_COOLDOWN_MS = 3 * 60 * 1000; // Re-check temporarily overloaded top models every 3 minutes
+  const overloadedModels = new Map();         // modelId -> timestampMs when it hit 503 high demand
+  const quotaExhaustedModels = new Set();     // modelId permanently unavailable/quota-0 for this session
   let lastProbedKeySig = "";
   let userManualModelOverride = false;
   let detectedTierText = "אוטומטי (איכות + מהירות)";
@@ -362,7 +364,8 @@
     }
 
     // Build top-down fast+quality probe queue (max 6 candidates so probing stays super fast!)
-    probeFailedModels.clear();
+    overloadedModels.clear();
+    quotaExhaustedModels.clear();
     const candidates = liveList.slice(0, 6);
     let hitPaidLimit = false;
     let lastErr = "אין מודל פעיל זמין";
@@ -399,7 +402,11 @@
         }
       } catch (e) {
         lastErr = e?.message || String(e);
-        probeFailedModels.add(cand.id);
+        if (e?.kind === "overloaded" || /high demand|overloaded|503|unavailable/i.test(lastErr)) {
+          overloadedModels.set(cand.id, Date.now());
+        } else {
+          quotaExhaustedModels.add(cand.id);
+        }
         if (e?.kind === "quota_exhausted" || /limit:\s*0|billing|tier/i.test(lastErr)) {
           hitPaidLimit = true;
         }
@@ -1066,18 +1073,48 @@
     const batchSize = parseInt($("batch-size")?.value || "40", 10) || 40;
     let consecutive429 = 0;
     let consecutive503 = 0;
-    const failedModelsThisRun = new Set();
+    let lastUpgradeCheckMs = Date.now();
+
+    function getLivePool() {
+      return liveDiscoveredModels[currentProvider] || PROVIDERS[currentProvider]?.models || [];
+    }
 
     function pickNextHealthyModel(curModel) {
       if (currentProvider === "custom" || userManualModelOverride) return null;
-      const livePool = liveDiscoveredModels[currentProvider] || PROVIDERS[currentProvider]?.models || [];
-      // 1st priority: healthy models that did NOT fail probe and have NOT failed this run
+      const now = Date.now();
+      const livePool = getLivePool();
+      // 1st priority: healthy models not quota-exhausted and not in recent 503 cooldown
       const fresh = livePool.find(
-        (m) => m.id !== curModel && !failedModelsThisRun.has(m.id) && !probeFailedModels.has(m.id)
+        (m) =>
+          m.id !== curModel &&
+          !quotaExhaustedModels.has(m.id) &&
+          (!overloadedModels.has(m.id) || now - overloadedModels.get(m.id) >= OVERLOAD_COOLDOWN_MS)
       );
       if (fresh) return fresh;
-      // 2nd priority: any other model not yet failed in this run
-      return livePool.find((m) => m.id !== curModel && !failedModelsThisRun.has(m.id)) || null;
+      // 2nd priority: oldest-overloaded model not quota-exhausted (in case every model spiked briefly)
+      const candidates = livePool
+        .filter((m) => m.id !== curModel && !quotaExhaustedModels.has(m.id))
+        .sort((a, b) => (overloadedModels.get(a.id) || 0) - (overloadedModels.get(b.id) || 0));
+      return candidates[0] || null;
+    }
+
+    // Periodically check (every 3 min) if a HIGHER-RANKED faster/better model recovered from 503 high demand!
+    function pickHigherModelToRecheck() {
+      if (currentProvider === "custom" || userManualModelOverride) return null;
+      const now = Date.now();
+      if (now - lastUpgradeCheckMs < OVERLOAD_COOLDOWN_MS) return null;
+      const livePool = getLivePool();
+      const curIdx = livePool.findIndex((m) => m.id === getActiveModel());
+      if (curIdx <= 0) return null; // Already running on the #1 ranked model!
+      for (let i = 0; i < curIdx; i++) {
+        const cand = livePool[i];
+        if (quotaExhaustedModels.has(cand.id)) continue;
+        const last503 = overloadedModels.get(cand.id) || 0;
+        if (now - last503 >= OVERLOAD_COOLDOWN_MS) {
+          return cand;
+        }
+      }
+      return null;
     }
 
     async function waitForInternetReconnect() {
@@ -1141,14 +1178,45 @@
         }
 
         const batch = pending.slice(0, batchSize);
-        logLine(`[${selectedShard.id}] Sending batch of ${batch.length} lines via ${currentProvider}/${getActiveModel()}...`);
+        const promptText = buildTranslationPrompt(batch);
 
         try {
           if (!navigator.onLine) {
             const backOnline = await waitForInternetReconnect();
             if (!backOnline) break;
           }
-          const res = await callProviderLLM(buildTranslationPrompt(batch));
+
+          // Zero-waste auto-recovery: every 3 min, try upgrading back to a higher-ranked model that was 503!
+          let res = null;
+          const betterCand = pickHigherModelToRecheck();
+          if (betterCand) {
+            lastUpgradeCheckMs = Date.now();
+            logLine(`[${selectedShard.id}] Checking if top model ${betterCand.id} recovered from high demand...`);
+            try {
+              res = await callProviderLLM(promptText, betterCand.id);
+              // Top model is healthy again — upgrade back immediately!
+              overloadedModels.delete(betterCand.id);
+              $("model-select").value = betterCand.id;
+              localStorage.setItem(`g6he_model_${currentProvider}`, betterCand.id);
+              detectedTierText = "🏆 חזר אוטומטית למודל האיכותי והמהיר ביותר!";
+              detectedTierKind = "paid";
+              updateActiveModelBar();
+              logLine(`RECOVERED: ${betterCand.id} is fast & available again — upgraded automatically!`);
+            } catch (upErr) {
+              const upKind = upErr?.kind || "other";
+              if (upKind === "quota_exhausted" || upKind === "auth") {
+                quotaExhaustedModels.add(betterCand.id);
+              } else {
+                overloadedModels.set(betterCand.id, Date.now());
+              }
+              logLine(`${betterCand.id} still busy (${upKind}) — continuing immediately on ${getActiveModel()} (re-check in 3m).`);
+            }
+          }
+
+          if (!res) {
+            logLine(`[${selectedShard.id}] Sending batch of ${batch.length} lines via ${currentProvider}/${getActiveModel()}...`);
+            res = await callProviderLLM(promptText);
+          }
           consecutive429 = 0;
           consecutive503 = 0;
           totalTokensUsed += res.tokens || 0;
@@ -1240,16 +1308,17 @@
             updateRunMetrics();
             if (consecutive503 >= 2) {
               const curM = getActiveModel();
-              failedModelsThisRun.add(curM);
+              overloadedModels.set(curM, Date.now());
+              lastUpgradeCheckMs = Date.now();
               const fallback = pickNextHealthyModel(curM);
               if (fallback) {
                 consecutive503 = 0;
                 $("model-select").value = fallback.id;
                 localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
-                detectedTierText = "⚡ עבר אוטומטית ממודל עמוס (503)";
+                detectedTierText = "⚡ מודל גיבוי מהיר (יבדוק חזרה לטוב ביותר עוד 3 דק')";
                 detectedTierKind = "free";
                 updateActiveModelBar();
-                logLine(`High demand (503 x2) on ${curM} — automatically switching to ${fallback.id} to stay fast!`);
+                logLine(`High demand (503 x2) on ${curM} — switching to ${fallback.id} (will auto-recheck ${curM} in 3m)!`);
                 await new Promise((r) => setTimeout(r, 1000));
                 continue;
               }
@@ -1262,11 +1331,11 @@
           }
 
           if (kind === "quota_exhausted") {
-            // Smart fallback: if a higher-tier model hit daily/zero quota, step down cleanly to next healthy fast model!
+            // Smart fallback: if a higher-tier model hit daily/zero quota, mark it exhausted & step down cleanly!
             const curM = getActiveModel();
-            failedModelsThisRun.add(curM);
+            quotaExhaustedModels.add(curM);
             const fallback = pickNextHealthyModel(curM);
-            if (fallback && failedModelsThisRun.size <= 5) {
+            if (fallback && quotaExhaustedModels.size <= 6) {
               consecutive503 = 0;
               $("model-select").value = fallback.id;
               localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
