@@ -1069,6 +1069,9 @@
       return;
     }
 
+    running = true;
+    paused = false;
+    quotaStopped = false;
     $("btn-start").disabled = true;
     // Automatically pick the best fast+high-quality model for this key if not probed yet (unless user manually picked one)
     const keySig = `${currentProvider}:${key}`;
@@ -1076,6 +1079,7 @@
       $("m-state").textContent = "מאתר מודל...";
       const probe = await autoSelectBestModel($("test-key-status"));
       if (!probe.ok) {
+        running = false;
         $("m-state").textContent = "שגיאת מפתח ❌";
         showBanner("err-banner", `❌ ${escapeHtml(probe.error)}`);
         $("btn-start").disabled = false;
@@ -1087,6 +1091,7 @@
       $("m-state").textContent = "בוחר בלוק...";
       const nextSh = await pickNextFreeShard();
       if (!nextSh) {
+        running = false;
         showBanner("done-banner", "🎉 כל בלוקי הסיפור תפוסים או הושלמו! תודה ענקית!");
         $("btn-start").disabled = false;
         return;
@@ -1094,11 +1099,9 @@
       await selectShardById(nextSh.id);
     }
 
-    running = true;
-    paused = false;
-    quotaStopped = false;
     if (startTimeMs === 0) startTimeMs = Date.now();
     showBanner(null, "");
+    $("btn-start").disabled = true;
     $("btn-pause").disabled = false;
 
     const batchSize = parseInt($("batch-size")?.value || "40", 10) || 40;
@@ -1540,6 +1543,17 @@
 
     $("btn-refresh-claims")?.addEventListener("click", async () => {
       await refreshGitHubClaims();
+      // Auto-purge stale localStorage progress for any shard already completed by another volunteer
+      let purgedLocal = 0;
+      for (const sh of manifest.shards || []) {
+        if (effectiveShardStatus(sh) === "done" && localStorage.getItem(localStoreKey(sh.id))) {
+          localStorage.removeItem(localStoreKey(sh.id));
+          purgedLocal++;
+        }
+      }
+      if (purgedLocal > 0) {
+        logLine(`Auto-cleaned local browser cache for ${purgedLocal} already-completed shard(s).`);
+      }
       renderDashboard();
       renderShardGrid();
     });
@@ -1624,6 +1638,17 @@
       manifest = await mResp.json();
       glossaryText = await gResp.text();
       await refreshGitHubClaims();
+      // Auto-purge stale localStorage progress for any shard already completed by another volunteer
+      let purgedLocal = 0;
+      for (const sh of manifest.shards || []) {
+        if (effectiveShardStatus(sh) === "done" && localStorage.getItem(localStoreKey(sh.id))) {
+          localStorage.removeItem(localStoreKey(sh.id));
+          purgedLocal++;
+        }
+      }
+      if (purgedLocal > 0) {
+        logLine(`Auto-cleaned local browser cache for ${purgedLocal} already-completed shard(s).`);
+      }
       renderDashboard();
       renderShardGrid();
       logLine(`Loaded manifest: ${manifest.shards.length} Priority-1 Story shards ready.`);
