@@ -255,7 +255,7 @@
       );
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) throw classifyApiError(resp.status, data?.error?.message || `HTTP ${resp.status}`);
-      const skipRe = /embedding|imagen|veo|tts|audio|live|aqa|bison|gecko|robotics|computer-use|banana|decision|deep-research|2\.5-|2\.0-|1\.5-|1\.0-/i;
+      const skipRe = /embedding|image|veo|tts|audio|live|aqa|bison|gecko|robotics|computer-use|banana|decision|deep-research|transcribe|omni|customtools|-latest$|2\.5-|2\.0-|1\.5-|1\.0-/i;
       ids = (data.models || [])
         .filter(
           (m) =>
