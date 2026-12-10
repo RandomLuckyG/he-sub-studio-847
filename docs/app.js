@@ -14,8 +14,8 @@
   const CLAIM_EXPIRY_MS = 2 * 60 * 60 * 1000; // 2 hours
   const TOKEN_RE = /~[^~]{1,64}~|<\/?b>/g;
   const HEBREW_RE = /[\u0590-\u05FF]/;
-  // Optional Google Apps Script Web App URL for 1-click Auto-Upload to Google Drive + Live Locks
-  const DRIVE_RELAY_URL = "";
+  // Live Google Apps Script Web App URL for 100% Automatic Upload to Google Drive + Live Anti-Collision Locks
+  const DRIVE_RELAY_URL = "https://script.google.com/macros/s/AKfycbyCbhqVcL28ebOs8xQm79g4juvW56P0lXcfndpvbm3m4Ku4LYiAUPkBq_zeeLxsuimN/exec";
 
   const PROVIDERS = {
     gemini: {
@@ -496,6 +496,7 @@
       combinedLb.set(row.name, (combinedLb.get(row.name) || 0) + row.lines);
     }
     for (const [name, cnt] of Object.entries(relayLeaderboard || {})) {
+      if (name.startsWith("_")) continue; // hide internal self-test markers
       combinedLb.set(name, Math.max(combinedLb.get(name) || 0, Number(cnt) || 0));
     }
     const sortedLb = [...combinedLb.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
