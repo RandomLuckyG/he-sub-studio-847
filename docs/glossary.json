@@ -1,0 +1,51 @@
+{
+  "style_rules": [
+    "Natural spoken Israeli Hebrew for dialogue (street slang matching GTA tone, avoid overly stiff formal Hebrew unless character speaks formally).",
+    "Concise UI labels so text fits comfortably inside menus and HUD buttons.",
+    "STRICT: Preserve every Rockstar tag verbatim (~sl:...~, ~n~, ~b~, ~s~, ~o~, ~r~, ~COLOR_...~, ~INPUT_...~, ~BLIP_...~, ~1~, ~2~, ~1$~, ~a~).",
+    "Keep proper nouns consistent with the canonical glossary below."
+  ],
+  "characters": {
+    "Jason": "ג'ייסון",
+    "Lucia": "לוסיה",
+    "Cal": "קאל",
+    "Diego": "דייגו",
+    "Jordy": "ג'ורדי",
+    "Andrea": "אנדראה",
+    "Elonzo": "אלונזו",
+    "Vicki": "ויקי",
+    "Tip Dollaz": "טיפ דולאז",
+    "Jacki": "ג'קי",
+    "Marv": "מארב",
+    "Raina": "ריינה",
+    "Nate": "נייט",
+    "Dre'Quan": "דרייקוואן",
+    "Billy": "בילי",
+    "DJ Pretzel": "דיג'יי פרצל",
+    "Ali": "עלי",
+    "Kenton": "קנטון",
+    "Hank": "האנק",
+    "Galecki": "גלקי",
+    "Chuck": "צ'אק",
+    "Valentina": "ולנטינה",
+    "Yolanda": "יולנדה",
+    "Santino": "סנטינו",
+    "Raul": "ראול",
+    "Felipe": "פליפה",
+    "Karim": "כרים",
+    "Hector": "הקטור"
+  },
+  "places_and_factions": {
+    "Vice City": "וייס סיטי",
+    "Leonida": "לאונידה",
+    "Leonida Keys": "איי לאונידה",
+    "Grassrivers": "גראסריברס",
+    "Port Gellhorn": "פורט גלהורן",
+    "Ambrosia": "אמברוזיה",
+    "Mount Kalaga": "הר קלאגה",
+    "NOOSE": "NOOSE",
+    "VCPD": "משטרת וייס סיטי",
+    "LCPD": "LCPD",
+    "Ammu-Nation": "אמו-ניישן"
+  }
+}

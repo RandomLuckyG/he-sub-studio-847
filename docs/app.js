@@ -1,0 +1,964 @@
+/*
+ * Distributed Multi-Provider Hebrew RTL Community Translation Engine
+ * Supports: Google Gemini, OpenAI (ChatGPT), Anthropic (Claude), and Custom OpenAI-Compatible APIs.
+ * Features:
+ *  - Story-first priority queue (`manifest.json`) + GitHub Issues Claim/Lock (2-hour auto-expiry)
+ *  - Smart RPM Rate-Limit auto-backoff vs Daily Quota Exhaustion detection (clean PARTIAL save!)
+ *  - Strict Rockstar tag validator (~sl:...~, ~n~, ~1~, ~COLOR_...~, ~INPUT_...~, ~tone~, ~b~, ~s~) + auto-retry
+ *  - Automatic localStorage checkpointing after every batch (zero lost work on reload/quota limit)
+ */
+
+(() => {
+  "use strict";
+
+  const CLAIM_EXPIRY_MS = 2 * 60 * 60 * 1000; // 2 hours
+  const TOKEN_RE = /~[^~]{1,64}~|<\/?b>/g;
+  const HEBREW_RE = /[\u0590-\u05FF]/;
+
+  const PROVIDERS = {
+    gemini: {
+      label: 'מפתח Gemini API (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">הוצא מפתח חינמי ב-15 שניות</a>)',
+      placeholder: "AIzaSy...",
+      models: [
+        { id: "gemini-2.5-flash", name: "gemini-2.5-flash (מומלץ — איכות הכי גבוהה)" },
+        { id: "gemini-2.5-flash-lite", name: "gemini-2.5-flash-lite (מהיר יותר / מכסה גדולה)" },
+        { id: "gemini-2.0-flash", name: "gemini-2.0-flash (גיבוי)" },
+      ],
+    },
+    openai: {
+      label: 'מפתח OpenAI API (<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>)',
+      placeholder: "sk-...",
+      models: [
+        { id: "gpt-4.1-mini", name: "gpt-4.1-mini (מומלץ — מהיר וזול)" },
+        { id: "gpt-4o-mini", name: "gpt-4o-mini (חסכוני מאוד)" },
+        { id: "gpt-4.1", name: "gpt-4.1 (איכות פרימיום)" },
+      ],
+    },
+    claude: {
+      label: 'מפתח Anthropic Claude API (<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>)',
+      placeholder: "sk-ant-...",
+      models: [
+        { id: "claude-haiku-4-5-20251001", name: "claude-haiku-4.5 (מהיר וחסכוני)" },
+        { id: "claude-sonnet-4-5-20250929", name: "claude-sonnet-4.5 (איכות עלית לעברית)" },
+      ],
+    },
+    custom: {
+      label: "מפתח API (OpenRouter / DeepSeek / Groq / תואם OpenAI)",
+      placeholder: "sk-or-... / gsk_...",
+      models: [],
+    },
+  };
+
+  // Global app state
+  let manifest = null;
+  let glossaryText = "";
+  let activeClaims = new Map(); // shardId -> { user, url, createdAt }
+  let currentFilter = "available";
+  let currentProvider = localStorage.getItem("g6he_provider") || "gemini";
+
+  let selectedShard = null;     // manifest shard object
+  let shardRows = [];           // [{hash, table, text}] remaining rows in docs/shards/Sxxx.tsv
+  let translations = new Map(); // hash -> hebrew string (for current shard session)
+  let running = false;
+  let paused = false;
+  let quotaStopped = false;
+  let totalTokensUsed = 0;
+  let retryCount = 0;
+  let startTimeMs = 0;
+  let linesTranslatedThisSession = 0;
+
+  const $ = (id) => document.getElementById(id);
+
+  function logLine(msg) {
+    const box = $("log-box");
+    const ts = new Date().toTimeString().slice(0, 8);
+    box.textContent += `\n[${ts}] ${msg}`;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function showBanner(id, htmlText) {
+    for (const bid of ["quota-banner", "done-banner", "err-banner"]) {
+      $(bid).classList.remove("show");
+    }
+    if (id && htmlText) {
+      const el = $(id);
+      el.innerHTML = htmlText;
+      el.classList.add("show");
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  // ---- Rockstar Tag Validator (exact mirror of tools/rtl_engine.py) ----
+  function extractTagCounts(text) {
+    const m = String(text).match(TOKEN_RE) || [];
+    const map = {};
+    for (const tok of m) map[tok] = (map[tok] || 0) + 1;
+    return map;
+  }
+
+  function validateLineQA(enText, heText) {
+    const he = (heText || "").trim();
+    if (!he) return { ok: false, reason: "empty" };
+
+    const src = extractTagCounts(enText);
+    const dst = extractTagCounts(he);
+    const keys = new Set([...Object.keys(src), ...Object.keys(dst)]);
+    for (const k of keys) {
+      if ((src[k] || 0) !== (dst[k] || 0)) {
+        return { ok: false, reason: `tag mismatch (${k})` };
+      }
+    }
+
+    const alphaCount = (enText.match(/[A-Za-z]/g) || []).length;
+    if (alphaCount >= 4 && !HEBREW_RE.test(he)) {
+      return { ok: false, reason: "no Hebrew letters" };
+    }
+    if (enText.length >= 12 && he.length > Math.max(120, enText.length * 4)) {
+      return { ok: false, reason: "suspiciously long" };
+    }
+    return { ok: true, reason: "ok" };
+  }
+
+  // ---- Provider UI & persistence ----
+  function setupProviderUI(prov) {
+    currentProvider = PROVIDERS[prov] ? prov : "gemini";
+    localStorage.setItem("g6he_provider", currentProvider);
+
+    document.querySelectorAll(".prov-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.provider === currentProvider);
+    });
+
+    const cfg = PROVIDERS[currentProvider];
+    $("key-label").innerHTML = cfg.label;
+    $("api-key").placeholder = cfg.placeholder;
+    $("api-key").value = localStorage.getItem(`g6he_key_${currentProvider}`) || "";
+
+    const isCustom = currentProvider === "custom";
+    $("custom-url-wrap").classList.toggle("hidden", !isCustom);
+    $("custom-model-wrap").classList.toggle("hidden", !isCustom);
+    $("model-select").parentElement.classList.toggle("hidden", isCustom);
+
+    if (!isCustom) {
+      const sel = $("model-select");
+      sel.innerHTML = cfg.models
+        .map((m) => `<option value="${m.id}">${escapeHtml(m.name)}</option>`)
+        .join("");
+      const savedModel = localStorage.getItem(`g6he_model_${currentProvider}`);
+      if (savedModel && cfg.models.some((m) => m.id === savedModel)) {
+        sel.value = savedModel;
+      }
+    } else {
+      $("custom-url").value =
+        localStorage.getItem("g6he_custom_url") || "https://openrouter.ai/api/v1/chat/completions";
+      $("custom-model").value =
+        localStorage.getItem("g6he_custom_model") || "google/gemini-2.5-flash";
+    }
+  }
+
+  function getActiveModel() {
+    return currentProvider === "custom" ? $("custom-model").value.trim() : $("model-select").value;
+  }
+
+  function getApiKey() {
+    return $("api-key").value.trim();
+  }
+
+  // ---- Prompt Builder (Locked high-quality Hebrew prompt + Glossary) ----
+  function buildTranslationPrompt(batchRows) {
+    const lines = batchRows.map((r) => `${r.hash}\t${r.text}`).join("\n");
+    return (
+      "You are a professional Hebrew video-game localizer translating main story gameplay subtitles.\n" +
+      "RULES (STRICT):\n" +
+      "1. Translate EVERY line into natural, idiomatic spoken Israeli Hebrew (street/cinematic tone, not stiff).\n" +
+      "2. Infer speaker & listener gender (masculine/feminine) carefully from context (e.g. 'Lu'/'girl'/'ma\\'am' -> feminine; 'Jay'/'bro'/'man'/'sir' -> masculine).\n" +
+      "3. PRESERVE EVERY control tag VERBATIM in the exact right position: ~sl:...~, ~n~, ~tone~, ~t~, ~b~, ~s~, ~o~, ~r~, ~COLOR_...~, ~INPUT_...~, ~BLIP_...~, ~1~, ~2~, ~1$~, ~a~, <b>, </b>.\n" +
+      "4. Output normal logical Hebrew UTF-8 (do NOT reverse letters).\n" +
+      "5. Keep names consistent with this glossary:\n" +
+      glossaryText +
+      "\n\n" +
+      '6. Respond ONLY with a valid JSON array (no markdown fences, no commentary): [{"h":"<8-char-hash>","he":"<Hebrew>"}]\n' +
+      `Translate all ${batchRows.length} lines below:\n\n` +
+      lines
+    );
+  }
+
+  // ---- Multi-Provider Direct Browser API Callers + Quota Classification ----
+  function classifyApiError(status, errMsg) {
+    const lower = String(errMsg || "").toLowerCase();
+    const isAuth =
+      status === 401 ||
+      status === 403 ||
+      lower.includes("api_key_invalid") ||
+      lower.includes("invalid api key") ||
+      lower.includes("authentication_error");
+
+    if (isAuth) return { kind: "auth", message: errMsg };
+
+    const isDailyQuota =
+      lower.includes("insufficient_quota") ||
+      lower.includes("credit balance") ||
+      lower.includes("billing") ||
+      lower.includes("perday") ||
+      lower.includes("requestsperday") ||
+      lower.includes("daily") ||
+      lower.includes("limit: 0") ||
+      lower.includes("quota exceeded for quota metric");
+
+    if (status === 402 || isDailyQuota) {
+      return { kind: "quota_exhausted", message: errMsg };
+    }
+    if (status === 429 || lower.includes("resource_exhausted") || lower.includes("rate_limit") || lower.includes("overloaded")) {
+      return { kind: "rate_limit", message: errMsg };
+    }
+    return { kind: "other", message: errMsg };
+  }
+
+  async function callProviderLLM(promptText) {
+    const key = getApiKey();
+    const model = getActiveModel();
+    if (!key) throw { kind: "auth", message: "לא הוזן מפתח API" };
+
+    if (currentProvider === "gemini") {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.25,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const msg = data?.error?.message || `HTTP ${resp.status}`;
+        throw classifyApiError(resp.status, msg);
+      }
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const tok = (data?.usageMetadata?.totalTokenCount) || 0;
+      return { text, tokens: tok };
+    }
+
+    if (currentProvider === "openai" || currentProvider === "custom") {
+      const url =
+        currentProvider === "openai"
+          ? "https://api.openai.com/v1/chat/completions"
+          : $("custom-url").value.trim();
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${key}`,
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.25,
+          messages: [
+            { role: "system", content: "Return ONLY a raw JSON array of objects with keys h and he. No markdown." },
+            { role: "user", content: promptText },
+          ],
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const msg = data?.error?.message || data?.message || `HTTP ${resp.status}`;
+        throw classifyApiError(resp.status, msg);
+      }
+      const text = data?.choices?.[0]?.message?.content || "";
+      const tok = data?.usage?.total_tokens || 0;
+      return { text, tokens: tok };
+    }
+
+    if (currentProvider === "claude") {
+      const resp = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true",
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 8192,
+          temperature: 0.25,
+          messages: [{ role: "user", content: promptText }],
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        const msg = data?.error?.message || `HTTP ${resp.status}`;
+        throw classifyApiError(resp.status, msg);
+      }
+      const text = (data?.content || []).map((c) => c.text || "").join("");
+      const tok = (data?.usage?.input_tokens || 0) + (data?.usage?.output_tokens || 0);
+      return { text, tokens: tok };
+    }
+
+    throw { kind: "other", message: "Unknown provider" };
+  }
+
+  function parseJsonArrayRobust(rawText) {
+    let s = String(rawText || "").trim();
+    s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    const start = s.indexOf("[");
+    const end = s.lastIndexOf("]");
+    if (start >= 0 && end > start) s = s.slice(start, end + 1);
+    const parsed = JSON.parse(s);
+    if (Array.isArray(parsed)) return parsed;
+    if (parsed && Array.isArray(parsed.items)) return parsed.items;
+    throw new Error("Response JSON is not an array");
+  }
+
+  // ---- GitHub Issues Live Claim/Lock Fetcher ----
+  async function refreshGitHubClaims() {
+    activeClaims.clear();
+    if (!manifest || !manifest.repo) return;
+    try {
+      const url = `https://api.github.com/repos/${manifest.repo}/issues?labels=claim&state=open&per_page=100`;
+      const resp = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
+      if (!resp.ok) return;
+      const issues = await resp.json();
+      const now = Date.now();
+      for (const iss of issues) {
+        const created = Date.parse(iss.created_at || "");
+        if (!Number.isFinite(created) || now - created > CLAIM_EXPIRY_MS) continue;
+        const matches = String(iss.title || "").toUpperCase().match(/\bS\d{3}\b/g) || [];
+        for (const sid of matches) {
+          activeClaims.set(sid, {
+            user: iss.user?.login || "מתנדב",
+            url: iss.html_url,
+            createdAt: created,
+          });
+        }
+      }
+      logLine(`Synced GitHub claims: ${activeClaims.size} active lock(s) (<2h).`);
+    } catch (e) {
+      logLine(`Claims fetch skipped: ${e.message || e}`);
+    }
+  }
+
+  // ---- Render Dashboard, Leaderboard & Shard Grid ----
+  function effectiveShardStatus(sh) {
+    if (sh.status === "done") return "done";
+    if (activeClaims.has(sh.id)) return "claimed";
+    return sh.status; // 'partial' or 'todo'
+  }
+
+  function renderDashboard() {
+    if (!manifest) return;
+    const pbox = $("priorities-box");
+    pbox.innerHTML = manifest.priorities
+      .map((p) => {
+        const pct = p.total_game_lines ? (100 * p.done_game_lines) / p.total_game_lines : 0;
+        const fillCol =
+          p.id === 1
+            ? "linear-gradient(90deg, var(--pink), var(--purple))"
+            : p.id === 2
+              ? "var(--cyan)"
+              : "var(--amber)";
+        const extra = p.active
+          ? `<div style="font-size:11px; color:var(--muted); margin-top:4px">קהילה (בלוקים): ${p.community_done_unique.toLocaleString()} / ${p.community_total_unique.toLocaleString()} שורות ייחודיות</div>`
+          : "";
+        return `
+          <div class="prio-item ${p.active ? "active" : "locked"}">
+            <div class="prio-head">
+              <span>${p.active ? "🔥 " : "🔒 "}${escapeHtml(p.title)}</span>
+              <span class="prio-nums">${p.done_game_lines.toLocaleString()} / ${p.total_game_lines.toLocaleString()} (${pct.toFixed(2)}%)</span>
+            </div>
+            <div class="track"><div class="fill" style="width:${Math.min(100, Math.max(pct, p.done_game_lines ? 0.5 : 0)).toFixed(2)}%; background:${fillCol}"></div></div>
+            ${extra}
+          </div>`;
+      })
+      .join("");
+
+    let cDone = 0, cPartial = 0, cClaimed = 0, cTodo = 0;
+    for (const sh of manifest.shards) {
+      const st = effectiveShardStatus(sh);
+      if (st === "done") cDone++;
+      else if (st === "claimed") cClaimed++;
+      else if (st === "partial") cPartial++;
+      else cTodo++;
+    }
+    $("st-done").textContent = cDone;
+    $("st-partial").textContent = cPartial;
+    $("st-claimed").textContent = cClaimed;
+    $("st-todo").textContent = cTodo;
+
+    const lb = $("leaderboard-box");
+    if (manifest.leaderboard && manifest.leaderboard.length > 0) {
+      lb.innerHTML = manifest.leaderboard
+        .slice(0, 12)
+        .map(
+          (row, idx) =>
+            `<li><span>${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`} ${escapeHtml(row.name)}</span><span class="lb-lines">${row.lines.toLocaleString()} שורות</span></li>`
+        )
+        .join("");
+    }
+    $("manifest-updated").textContent = `עודכן לאחרונה: ${manifest.updated_at} | ריפו: ${manifest.repo || "local"}`;
+  }
+
+  function renderShardGrid() {
+    if (!manifest) return;
+    const q = $("shard-search").value.trim().toUpperCase();
+    const grid = $("shard-grid");
+
+    const filtered = manifest.shards.filter((sh) => {
+      const st = effectiveShardStatus(sh);
+      if (q && !sh.id.includes(q) && !sh.code.includes(q)) return false;
+      if (currentFilter === "available") return st === "todo" || st === "partial";
+      if (currentFilter === "partial") return st === "partial";
+      if (currentFilter === "claimed") return st === "claimed";
+      if (currentFilter === "done") return st === "done";
+      return true;
+    });
+
+    grid.innerHTML = filtered
+      .map((sh) => {
+        const st = effectiveShardStatus(sh);
+        const icon = st === "done" ? "✅" : st === "claimed" ? "🟡" : st === "partial" ? "🟠" : "🟢";
+        const meta =
+          st === "done"
+            ? `${sh.total}/${sh.total}`
+            : st === "partial"
+              ? `נותרו ${sh.remaining}/${sh.total}`
+              : st === "claimed"
+                ? `תפוס (${activeClaims.get(sh.id)?.user || ""})`
+                : `${sh.remaining} שורות`;
+        const selCls = selectedShard && selectedShard.id === sh.id ? "selected" : "";
+        return `<div class="shard-chip st-${st} ${selCls}" data-sid="${sh.id}">
+          <span class="sid">${icon} ${sh.id}</span>
+          <span class="smeta">${escapeHtml(meta)}</span>
+        </div>`;
+      })
+      .join("");
+  }
+
+  // ---- LocalStorage per-shard resume ----
+  function localStoreKey(sid) {
+    return `g6he_prog_${sid}`;
+  }
+
+  function saveLocalProgress() {
+    if (!selectedShard) return;
+    const obj = Object.fromEntries(translations.entries());
+    localStorage.setItem(localStoreKey(selectedShard.id), JSON.stringify(obj));
+  }
+
+  function loadLocalProgress(sid) {
+    translations.clear();
+    try {
+      const raw = localStorage.getItem(localStoreKey(sid));
+      if (!raw) return;
+      const obj = JSON.parse(raw);
+      for (const [k, v] of Object.entries(obj)) {
+        if (typeof v === "string" && v.trim()) translations.set(k, v);
+      }
+    } catch (_) {}
+  }
+
+  // ---- Load a Shard TSV from docs/shards/<SID>.tsv ----
+  async function selectShardById(rawInput) {
+    if (!manifest) return;
+    const norm = String(rawInput || "").trim().toUpperCase();
+    const m = norm.match(/S\d{3}/);
+    const sid = m ? m[0] : norm;
+    const sh = manifest.shards.find((s) => s.id === sid || s.code === norm);
+    if (!sh) {
+      showBanner("err-banner", `❌ לא נמצא בלוק תואם לקוד: <code>${escapeHtml(rawInput)}</code>`);
+      return;
+    }
+
+    selectedShard = sh;
+    quotaStopped = false;
+    showBanner(null, "");
+    $("manual-code").value = sh.code;
+    renderShardGrid();
+
+    const resp = await fetch(`shards/${sh.id}.tsv?v=${Date.now()}`);
+    if (!resp.ok) {
+      showBanner("err-banner", `❌ שגיאה בטעינת קובץ הבלוק <code>shards/${sh.id}.tsv</code>`);
+      return;
+    }
+    const text = await resp.text();
+    const lines = text.split(/\r?\n/).filter((l) => l.length > 0);
+    shardRows = [];
+    for (let i = 1; i < lines.length; i++) {
+      const parts = lines[i].split("\t");
+      if (parts.length >= 3) {
+        shardRows.push({ hash: parts[0].trim().toLowerCase(), table: parts[1].trim(), text: parts.slice(2).join("\t") });
+      }
+    }
+
+    loadLocalProgress(sh.id);
+    // Keep only hashes belonging to this shard
+    const validHashes = new Set(shardRows.map((r) => r.hash));
+    for (const k of [...translations.keys()]) {
+      if (!validHashes.has(k)) translations.delete(k);
+    }
+
+    const claim = activeClaims.get(sh.id);
+    const claimNote = claim
+      ? `<br>⚠️ <strong>שים לב:</strong> בלוק זה ננעל לאחרונה ע"י <b>${escapeHtml(claim.user)}</b> (<a href="${claim.url}" target="_blank">לצפייה ב-Claim</a>). מומלץ לבחור בלוק פנוי אחר!`
+      : "";
+    const partialNote =
+      sh.status === "partial"
+        ? ` | 🟠 <strong>בלוק חלקי:</strong> כבר הושלמו ${sh.done} שורות ע"י מתנדב קודם — נותרו רק <b>${shardRows.length}</b> שורות להשלמה!`
+        : "";
+
+    const sb = $("selected-shard-banner");
+    sb.innerHTML = `📌 נבחר בלוק <strong>${sh.id}</strong> (קוד: <code>${sh.code}</code>) — <strong>${shardRows.length}</strong> שורות להשלמה (שמירה מקומית בדפדפן: ${translations.size} שורות)${partialNote}${claimNote}`;
+    sb.classList.add("show");
+
+    $("btn-start").disabled = shardRows.length === 0;
+    $("btn-claim-github").disabled = !manifest.repo;
+    $("btn-clear-local").disabled = false;
+    updateRunMetrics();
+    renderPreviewRows();
+    logLine(`Loaded ${sh.id} (${sh.code}): ${shardRows.length} remaining lines, ${translations.size} resumed from localStorage.`);
+  }
+
+  function updateRunMetrics() {
+    const total = shardRows.length;
+    const done = translations.size;
+    const rem = Math.max(0, total - done);
+    const pct = total ? (100 * done) / total : 0;
+
+    $("run-progress-label").textContent = selectedShard
+      ? `בלוק ${selectedShard.id} (${selectedShard.code})`
+      : "טרם נבחר בלוק";
+    $("run-progress-nums").textContent = `${done} / ${total} (${pct.toFixed(1)}%)`;
+    $("run-progress-fill").style.width = `${pct.toFixed(1)}%`;
+
+    $("m-done").textContent = done;
+    $("m-rem").textContent = rem;
+    $("m-tokens").textContent = totalTokensUsed.toLocaleString();
+    $("m-retries").textContent = retryCount;
+
+    if (startTimeMs > 0 && linesTranslatedThisSession > 0) {
+      const mins = Math.max(0.05, (Date.now() - startTimeMs) / 60000);
+      $("m-speed").textContent = `${Math.round(linesTranslatedThisSession / mins)} / min`;
+    }
+
+    const canExport = done > 0;
+    $("btn-download").disabled = !canExport;
+    $("btn-submit-github").disabled = !canExport || !manifest?.repo;
+    $("btn-copy-tsv").disabled = !canExport;
+
+    if (canExport && selectedShard) {
+      const isComplete = rem === 0;
+      const statusLabel = isComplete
+        ? `✅ COMPLETE (${done}/${total})`
+        : `🟠 PARTIAL (${done}/${total} — נותרו ${rem} למתנדב הבא!)`;
+      $("submit-hint").innerHTML = `סטטוס הגשה: <strong>${statusLabel}</strong>`;
+    } else {
+      $("submit-hint").textContent = "";
+    }
+  }
+
+  function renderPreviewRows() {
+    const tbody = $("preview-tbody");
+    const entries = [...translations.entries()].slice(-12).reverse();
+    if (entries.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:var(--muted)">השורות המתורגמות יופיעו כאן בזמן אמת...</td></tr>';
+      return;
+    }
+    const enMap = new Map(shardRows.map((r) => [r.hash, r.text]));
+    tbody.innerHTML = entries
+      .map(
+        ([h, he]) =>
+          `<tr><td class="h">${h}</td><td class="en">${escapeHtml((enMap.get(h) || "").slice(0, 110))}</td><td class="he">${escapeHtml(he.slice(0, 110))}</td></tr>`
+      )
+      .join("");
+  }
+
+  // ---- Main Translation Loop with Smart RPM Backoff + Daily Quota Exhaustion Stop ----
+  async function sleepCountdown(sec, label) {
+    for (let s = sec; s > 0; s--) {
+      if (!running || paused) return false;
+      $("m-state").textContent = `${label} (${s}s)`;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    return running && !paused;
+  }
+
+  async function runTranslationLoop() {
+    if (!selectedShard || shardRows.length === 0) return;
+    if (!getApiKey()) {
+      showBanner("err-banner", "❌ נא להזין מפתח API בשלב 1 לפני שמתחילים.");
+      return;
+    }
+
+    running = true;
+    paused = false;
+    quotaStopped = false;
+    startTimeMs = Date.now();
+    linesTranslatedThisSession = 0;
+    showBanner(null, "");
+    $("btn-start").disabled = true;
+    $("btn-pause").disabled = false;
+    $("m-state").textContent = "מתרגם...";
+
+    const batchSize = parseInt($("batch-size").value, 10) || 50;
+    let consecutive429 = 0;
+
+    while (running && !paused) {
+      const pending = shardRows.filter((r) => !translations.has(r.hash));
+      if (pending.length === 0) {
+        running = false;
+        $("m-state").textContent = "הושלם ✅";
+        showBanner(
+          "done-banner",
+          `🎉 <strong>כל הכבוד! בלוק ${selectedShard.id} הושלם ב-100% (${translations.size}/${shardRows.length} שורות)!</strong><br>עבור עכשיו לשלב 4 למטה להורדה או העלאה ישירה ל-GitHub.`
+        );
+        logLine(`COMPLETE: ${selectedShard.id} (${translations.size}/${shardRows.length} lines).`);
+        break;
+      }
+
+      const batch = pending.slice(0, batchSize);
+      logLine(`Sending batch of ${batch.length} lines via ${currentProvider}/${getActiveModel()}...`);
+
+      try {
+        const res = await callProviderLLM(buildTranslationPrompt(batch));
+        consecutive429 = 0;
+        totalTokensUsed += res.tokens || 0;
+
+        const parsed = parseJsonArrayRobust(res.text);
+        const batchMap = new Map(batch.map((r) => [r.hash, r]));
+        let accepted = 0;
+        const failedRows = [];
+
+        for (const item of parsed) {
+          const h = String(item?.h || item?.hash || "").trim().toLowerCase();
+          const he = String(item?.he || item?.hebrew || "").trim();
+          const orig = batchMap.get(h);
+          if (!orig) continue;
+          const qa = validateLineQA(orig.text, he);
+          if (qa.ok) {
+            translations.set(h, he);
+            accepted++;
+            linesTranslatedThisSession++;
+          } else {
+            failedRows.push({ row: orig, reason: qa.reason });
+          }
+        }
+
+        // Auto-retry any missing or tag-failed lines (1 targeted retry pass!)
+        const missingOrFailed = batch.filter((r) => !translations.has(r.hash));
+        if (missingOrFailed.length > 0 && missingOrFailed.length <= 15 && running && !paused) {
+          retryCount += missingOrFailed.length;
+          logLine(`Auto-retrying ${missingOrFailed.length} missing/tag-mismatch line(s)...`);
+          try {
+            const retryRes = await callProviderLLM(buildTranslationPrompt(missingOrFailed));
+            totalTokensUsed += retryRes.tokens || 0;
+            const retryParsed = parseJsonArrayRobust(retryRes.text);
+            const rMap = new Map(missingOrFailed.map((r) => [r.hash, r]));
+            for (const item of retryParsed) {
+              const h = String(item?.h || "").trim().toLowerCase();
+              const he = String(item?.he || "").trim();
+              const orig = rMap.get(h);
+              if (orig && validateLineQA(orig.text, he).ok) {
+                translations.set(h, he);
+                accepted++;
+                linesTranslatedThisSession++;
+              }
+            }
+          } catch (re) {
+            logLine(`Retry pass skipped: ${re.message || re}`);
+          }
+        }
+
+        saveLocalProgress();
+        updateRunMetrics();
+        renderPreviewRows();
+        logLine(`Batch saved: +${accepted}/${batch.length} valid lines (tokens=${res.tokens}).`);
+
+        // Polite 1.2s pacing between batches to stay smoothly under free-tier RPM limits
+        await new Promise((r) => setTimeout(r, 1200));
+      } catch (err) {
+        const kind = err?.kind || "other";
+        const msg = err?.message || String(err);
+
+        if (kind === "rate_limit") {
+          consecutive429++;
+          if (consecutive429 >= 3) {
+            // 3 consecutive 429s strongly indicates daily quota exhausted -> clean PARTIAL stop!
+            quotaStopped = true;
+            running = false;
+            $("m-state").textContent = "מכסה נגמרה 🟠";
+            showBanner(
+              "quota-banner",
+              `⚠️ <strong>נעצר עקב מגבלת מכסת Tokens של ${currentProvider.toUpperCase()}!</strong><br>` +
+                `הבלוק <strong>${selectedShard.id}</strong> נשמר כ-<code>PARTIAL</code>: <strong>${translations.size} מתוך ${shardRows.length} שורות</strong> כבר מוכנות.<br>` +
+                `👇 שלח עכשיו את הקובץ החלקי בשלב 4 למטה — אף שורה לא אבדה, והמתנדב הבא ימשיך בדיוק מאיפה שעצרת!`
+            );
+            logLine(`QUOTA LIMIT REACHED (3x 429). Clean PARTIAL stop at ${translations.size}/${shardRows.length}.`);
+            break;
+          }
+          const waitSec = consecutive429 === 1 ? 25 : 55;
+          retryCount++;
+          updateRunMetrics();
+          logLine(`Rate limit (429 #${consecutive429}): waiting ${waitSec}s before auto-resume...`);
+          const okWait = await sleepCountdown(waitSec, "ממתין ל-RPM");
+          if (!okWait) break;
+          $("m-state").textContent = "מתרגם...";
+          continue;
+        }
+
+        if (kind === "quota_exhausted") {
+          quotaStopped = true;
+          running = false;
+          $("m-state").textContent = "מכסה נגמרה 🟠";
+          showBanner(
+            "quota-banner",
+            `⚠️ <strong>נגמרה מכסת הטוקנים / הקרדיט של המפתח (${escapeHtml(msg)})!</strong><br>` +
+              `הבלוק <strong>${selectedShard.id}</strong> מסומן כ-<code>PARTIAL</code> עם <strong>${translations.size} מתוך ${shardRows.length} שורות</strong>.<br>` +
+              `👇 הורד או שלח ל-GitHub בשלב 4 — השורות שלך יישמרו ויקדמו את הפרויקט, והמתנדב הבא יקבל רק את ${shardRows.length - translations.size} השורות שנותרו!`
+          );
+          logLine(`QUOTA EXHAUSTED: ${msg} — saved PARTIAL ${translations.size}/${shardRows.length}.`);
+          break;
+        }
+
+        if (kind === "auth") {
+          running = false;
+          $("m-state").textContent = "שגיאת מפתח ❌";
+          showBanner("err-banner", `❌ <strong>שגיאת מפתח API:</strong> ${escapeHtml(msg)}`);
+          logLine(`AUTH ERROR: ${msg}`);
+          break;
+        }
+
+        // Transient parse/network error: wait 6s and retry up to 3 times
+        retryCount++;
+        logLine(`Transient error (${msg}); retrying in 6s...`);
+        const okWait = await sleepCountdown(6, "ניסיון חוזר");
+        if (!okWait) break;
+      }
+    }
+
+    if (paused && !quotaStopped) {
+      $("m-state").textContent = "מושהה ⏸";
+      logLine(`Paused cleanly at ${translations.size}/${shardRows.length} lines.`);
+    }
+    $("btn-start").disabled = false;
+    $("btn-pause").disabled = true;
+    updateRunMetrics();
+  }
+
+  // ---- Build Submission TSV (Explicit COMPLETE vs PARTIAL header!) ----
+  function buildSubmissionPayload() {
+    if (!selectedShard) return null;
+    const total = shardRows.length;
+    const done = translations.size;
+    const isComplete = done >= total && total > 0;
+    const contrib = ($("contributor-name").value.trim() || "community").replace(/[\r\n\t]/g, " ");
+    const statusStr = isComplete ? "COMPLETE" : "PARTIAL";
+
+    const header = [
+      `# shard=${selectedShard.id}`,
+      `# code=${selectedShard.code}`,
+      `# status=${statusStr}`,
+      `# translated=${done}/${total}`,
+      `# provider=${currentProvider}/${getActiveModel()}`,
+      `# contributor=${contrib}`,
+      `# timestamp=${new Date().toISOString()}`,
+      "hash\thebrew",
+    ];
+    const body = [];
+    for (const r of shardRows) {
+      const he = translations.get(r.hash);
+      if (he) {
+        body.push(`${r.hash}\t${he.replace(/[\r\n\t]+/g, " ")}`);
+      }
+    }
+    const safeContrib = contrib.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 18) || "vol";
+    const filename = isComplete
+      ? `${selectedShard.id}_he.tsv`
+      : `${selectedShard.id}_partial_${done}of${total}_${safeContrib}_he.tsv`;
+
+    return {
+      filename,
+      statusStr,
+      done,
+      total,
+      contrib,
+      content: header.concat(body).join("\n") + "\n",
+    };
+  }
+
+  // ---- Event Listeners ----
+  function bindEvents() {
+    document.querySelectorAll(".prov-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setupProviderUI(btn.dataset.provider));
+    });
+
+    $("api-key").addEventListener("input", () => {
+      localStorage.setItem(`g6he_key_${currentProvider}`, $("api-key").value.trim());
+    });
+    $("model-select").addEventListener("change", () => {
+      localStorage.setItem(`g6he_model_${currentProvider}`, $("model-select").value);
+    });
+    $("custom-url").addEventListener("input", () => {
+      localStorage.setItem("g6he_custom_url", $("custom-url").value.trim());
+    });
+    $("custom-model").addEventListener("input", () => {
+      localStorage.setItem("g6he_custom_model", $("custom-model").value.trim());
+    });
+    $("contributor-name").value = localStorage.getItem("g6he_contrib") || "";
+    $("contributor-name").addEventListener("input", () => {
+      localStorage.setItem("g6he_contrib", $("contributor-name").value.trim());
+    });
+
+    $("btn-toggle-key").addEventListener("click", () => {
+      const inp = $("api-key");
+      inp.type = inp.type === "password" ? "text" : "password";
+    });
+
+    $("btn-test-key").addEventListener("click", async () => {
+      const st = $("test-key-status");
+      st.style.color = "var(--cyan)";
+      st.textContent = "בודק חיבור...";
+      try {
+        const res = await callProviderLLM('Return ONLY this exact JSON array: [{"h":"00000001","he":"שלום"}]');
+        const arr = parseJsonArrayRobust(res.text);
+        if (arr && arr.length >= 1) {
+          st.style.color = "var(--teal)";
+          st.textContent = `✅ המפתח תקין ופעיל! (${currentProvider}/${getActiveModel()})`;
+        } else {
+          throw new Error("Unexpected response");
+        }
+      } catch (e) {
+        st.style.color = "var(--red)";
+        st.textContent = `❌ נכשל: ${e.message || e}`;
+      }
+    });
+
+    $("btn-auto-pick").addEventListener("click", async () => {
+      if (!manifest) return;
+      await refreshGitHubClaims();
+      renderDashboard();
+      renderShardGrid();
+      // Prioritize PARTIAL unclaimed shards first (finish open shards cleanly!), then TODO unclaimed
+      const pick =
+        manifest.shards.find((s) => effectiveShardStatus(s) === "partial") ||
+        manifest.shards.find((s) => effectiveShardStatus(s) === "todo");
+      if (!pick) {
+        showBanner("done-banner", "🎉 כל בלוקי הסיפור תפוסים או הושלמו! תודה ענקית!");
+        return;
+      }
+      await selectShardById(pick.id);
+    });
+
+    $("btn-load-code").addEventListener("click", () => selectShardById($("manual-code").value));
+
+    $("btn-claim-github").addEventListener("click", () => {
+      if (!selectedShard || !manifest?.repo) return;
+      const contrib = $("contributor-name").value.trim() || "מתנדב";
+      const title = encodeURIComponent(`[CLAIM] ${selectedShard.id} (${selectedShard.code})`);
+      const body = encodeURIComponent(
+        `מתנדב: ${contrib}\nבלוק: ${selectedShard.id} (${selectedShard.code})\nשורות שנותרו: ${shardRows.length}\n\n*(נעילה אוטומטית לשעתיים למניעת כפילות תרגום)*`
+      );
+      window.open(
+        `https://github.com/${manifest.repo}/issues/new?labels=claim&title=${title}&body=${body}`,
+        "_blank",
+        "noopener"
+      );
+    });
+
+    $("btn-refresh-claims").addEventListener("click", async () => {
+      await refreshGitHubClaims();
+      renderDashboard();
+      renderShardGrid();
+    });
+
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        currentFilter = pill.dataset.filter;
+        document.querySelectorAll(".filter-pill").forEach((p) => p.classList.toggle("active", p === pill));
+        renderShardGrid();
+      });
+    });
+
+    $("shard-search").addEventListener("input", renderShardGrid);
+
+    $("shard-grid").addEventListener("click", (e) => {
+      const chip = e.target.closest(".shard-chip");
+      if (chip) selectShardById(chip.dataset.sid);
+    });
+
+    $("btn-start").addEventListener("click", runTranslationLoop);
+    $("btn-pause").addEventListener("click", () => {
+      paused = true;
+      running = false;
+    });
+    $("btn-clear-local").addEventListener("click", () => {
+      if (!selectedShard) return;
+      if (!confirm(`למחוק את השמירה המקומית של ${selectedShard.id} מהדפדפן?`)) return;
+      translations.clear();
+      localStorage.removeItem(localStoreKey(selectedShard.id));
+      updateRunMetrics();
+      renderPreviewRows();
+      logLine(`Cleared local progress for ${selectedShard.id}.`);
+    });
+
+    $("btn-download").addEventListener("click", () => {
+      const p = buildSubmissionPayload();
+      if (!p) return;
+      const blob = new Blob([p.content], { type: "text/tab-separated-values;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = p.filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      logLine(`Downloaded ${p.filename} (${p.statusStr}, ${p.done}/${p.total} lines).`);
+    });
+
+    $("btn-copy-tsv").addEventListener("click", async () => {
+      const p = buildSubmissionPayload();
+      if (!p) return;
+      await navigator.clipboard.writeText(p.content);
+      $("submit-hint").innerHTML = `✅ הועתק ללוח! (${p.filename} — ${p.statusStr} ${p.done}/${p.total})`;
+    });
+
+    $("btn-submit-github").addEventListener("click", async () => {
+      const p = buildSubmissionPayload();
+      if (!p || !manifest?.repo) return;
+      try {
+        await navigator.clipboard.writeText(p.content);
+      } catch (_) {}
+      const msg = encodeURIComponent(`Submit ${selectedShard.id} [${p.statusStr} ${p.done}/${p.total}] by ${p.contrib}`);
+      const url = `https://github.com/${manifest.repo}/new/main/submissions?filename=${encodeURIComponent(p.filename)}&message=${msg}`;
+      $("submit-hint").innerHTML = `✅ התרגום הועתק ללוח! בחלון GitHub שנפתח פשוט לחץ <strong>Ctrl+V</strong> ולחץ <strong>Commit changes / Propose changes</strong>.`;
+      window.open(url, "_blank", "noopener");
+    });
+  }
+
+  // ---- Init ----
+  async function boot() {
+    setupProviderUI(currentProvider);
+    bindEvents();
+    try {
+      const [mResp, gResp] = await Promise.all([
+        fetch(`manifest.json?v=${Date.now()}`),
+        fetch(`glossary.json?v=${Date.now()}`),
+      ]);
+      manifest = await mResp.json();
+      glossaryText = await gResp.text();
+      await refreshGitHubClaims();
+      renderDashboard();
+      renderShardGrid();
+      logLine(`Loaded manifest: ${manifest.shards.length} Priority-1 Story shards ready.`);
+    } catch (e) {
+      showBanner("err-banner", `❌ שגיאה בטעינת manifest.json: ${escapeHtml(e.message || e)}`);
+    }
+  }
+
+  boot();
+})();

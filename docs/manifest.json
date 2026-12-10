@@ -1,0 +1,5529 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-10T09:23:53Z",
+  "repo": "RandomLuckyG/he-sub-studio-847",
+  "active_priority": 1,
+  "priorities": [
+    {
+      "id": 1,
+      "key": "story",
+      "title": "עדיפות 1 — כתוביות עלילה ראשית (Story Gameplay)",
+      "active": true,
+      "total_game_lines": 247988,
+      "done_game_lines": 33896,
+      "community_total_unique": 173957,
+      "community_done_unique": 0
+    },
+    {
+      "id": 2,
+      "key": "ui",
+      "title": "עדיפות 2 — תפריטים, הגדרות וממשק (ייפתח לאחר סיום העלילה)",
+      "active": false,
+      "total_game_lines": 63900,
+      "done_game_lines": 10156
+    },
+    {
+      "id": 3,
+      "key": "openworld",
+      "title": "עדיפות 3 — דיאלוגים בעולם פתוח ושוטרים (ייפתח אחרון)",
+      "active": false,
+      "total_game_lines": 244895,
+      "done_game_lines": 409
+    }
+  ],
+  "leaderboard": [],
+  "shards": [
+    {
+      "id": "S001",
+      "code": "G6-S001-CF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0567"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S002",
+      "code": "G6-S002-C8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0567"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S003",
+      "code": "G6-S003-8B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0567"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S004",
+      "code": "G6-S004-83",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0567"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S005",
+      "code": "G6-S005-F1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0567"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S006",
+      "code": "G6-S006-61",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0567",
+        "0842"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S007",
+      "code": "G6-S007-C4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0842"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S008",
+      "code": "G6-S008-14",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0842"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S009",
+      "code": "G6-S009-77",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0842"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S010",
+      "code": "G6-S010-40",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0842"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S011",
+      "code": "G6-S011-77",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0105",
+        "0842"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S012",
+      "code": "G6-S012-43",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0105"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S013",
+      "code": "G6-S013-53",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0105"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S014",
+      "code": "G6-S014-60",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0105"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S015",
+      "code": "G6-S015-D2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0105",
+        "1086"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S016",
+      "code": "G6-S016-A4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "1086"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S017",
+      "code": "G6-S017-49",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "1086"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S018",
+      "code": "G6-S018-AE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0273",
+        "1086"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S019",
+      "code": "G6-S019-FB",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0273"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S020",
+      "code": "G6-S020-C6",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0273"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S021",
+      "code": "G6-S021-ED",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0273",
+        "0878"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S022",
+      "code": "G6-S022-C3",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0878"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S023",
+      "code": "G6-S023-F6",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0356",
+        "0878"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S024",
+      "code": "G6-S024-6C",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0356"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S025",
+      "code": "G6-S025-4A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0356"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S026",
+      "code": "G6-S026-73",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0077",
+        "0356"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S027",
+      "code": "G6-S027-26",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0077"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S028",
+      "code": "G6-S028-D7",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0077",
+        "1016"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S029",
+      "code": "G6-S029-1F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "1016"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S030",
+      "code": "G6-S030-81",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "1016"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S031",
+      "code": "G6-S031-0D",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0120",
+        "1016"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S032",
+      "code": "G6-S032-51",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0120"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S033",
+      "code": "G6-S033-29",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0108",
+        "0120"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S034",
+      "code": "G6-S034-97",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0108"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S035",
+      "code": "G6-S035-C1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0108",
+        "0310"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S036",
+      "code": "G6-S036-10",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0310"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S037",
+      "code": "G6-S037-E0",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0310"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S038",
+      "code": "G6-S038-6A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0126",
+        "0310"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S039",
+      "code": "G6-S039-53",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0126"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S040",
+      "code": "G6-S040-7C",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0126",
+        "0880"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S041",
+      "code": "G6-S041-95",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0125",
+        "0880"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S042",
+      "code": "G6-S042-39",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0125"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S043",
+      "code": "G6-S043-6B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0125",
+        "0840"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S044",
+      "code": "G6-S044-CC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0840"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S045",
+      "code": "G6-S045-68",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0361",
+        "0840"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S046",
+      "code": "G6-S046-E4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0361"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S047",
+      "code": "G6-S047-BE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0309",
+        "0361"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S048",
+      "code": "G6-S048-E4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0309"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S049",
+      "code": "G6-S049-F8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0103",
+        "0309"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S050",
+      "code": "G6-S050-CB",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0103"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S051",
+      "code": "G6-S051-CF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0103",
+        "0357"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S052",
+      "code": "G6-S052-06",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0277",
+        "0357"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S053",
+      "code": "G6-S053-4F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0277"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S054",
+      "code": "G6-S054-F3",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0082",
+        "0277"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S055",
+      "code": "G6-S055-A4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0082"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S056",
+      "code": "G6-S056-C7",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0082",
+        "0266"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S057",
+      "code": "G6-S057-F9",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0266"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S058",
+      "code": "G6-S058-CF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0266",
+        "0355"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S059",
+      "code": "G6-S059-75",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0355",
+        "0881"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S060",
+      "code": "G6-S060-DD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0881"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S061",
+      "code": "G6-S061-FE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0118",
+        "0881"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S062",
+      "code": "G6-S062-0A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0118",
+        "0542"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S063",
+      "code": "G6-S063-BE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0542"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S064",
+      "code": "G6-S064-B7",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0351",
+        "0542"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S065",
+      "code": "G6-S065-23",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0107",
+        "0351"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S066",
+      "code": "G6-S066-53",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0107",
+        "0270"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S067",
+      "code": "G6-S067-D5",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0270",
+        "0887"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S068",
+      "code": "G6-S068-90",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0887"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S069",
+      "code": "G6-S069-8D",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0877",
+        "0887"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S070",
+      "code": "G6-S070-45",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0276",
+        "0877"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S071",
+      "code": "G6-S071-DB",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0276"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S072",
+      "code": "G6-S072-3F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0276",
+        "0606"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S073",
+      "code": "G6-S073-CC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0104",
+        "0606"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S074",
+      "code": "G6-S074-67",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0104",
+        "0838"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S075",
+      "code": "G6-S075-ED",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0838"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S076",
+      "code": "G6-S076-DC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0377",
+        "0838"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S077",
+      "code": "G6-S077-10",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0377",
+        "1080"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S078",
+      "code": "G6-S078-1D",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0275",
+        "1080"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S079",
+      "code": "G6-S079-80",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0275"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S080",
+      "code": "G6-S080-14",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0275",
+        "0338"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S081",
+      "code": "G6-S081-FD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0338",
+        "1185"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S082",
+      "code": "G6-S082-68",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0843",
+        "1185"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S083",
+      "code": "G6-S083-15",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0162",
+        "0843"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S084",
+      "code": "G6-S084-D7",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0162",
+        "0271"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S085",
+      "code": "G6-S085-89",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0271"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S086",
+      "code": "G6-S086-D9",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0271",
+        "1041"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S087",
+      "code": "G6-S087-FE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "1041",
+        "1044"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S088",
+      "code": "G6-S088-42",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0888",
+        "1044"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S089",
+      "code": "G6-S089-67",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0712",
+        "0888"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S090",
+      "code": "G6-S090-D8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0311",
+        "0712"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S091",
+      "code": "G6-S091-00",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0311"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S092",
+      "code": "G6-S092-CD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0084",
+        "0311"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S093",
+      "code": "G6-S093-E3",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0084",
+        "1040"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S094",
+      "code": "G6-S094-61",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0391",
+        "1040"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S095",
+      "code": "G6-S095-73",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0391",
+        "1043"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S096",
+      "code": "G6-S096-2C",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0436",
+        "1043"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S097",
+      "code": "G6-S097-A8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0399",
+        "0436"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S098",
+      "code": "G6-S098-01",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0399",
+        "0739"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S099",
+      "code": "G6-S099-74",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0092",
+        "0739"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S100",
+      "code": "G6-S100-B4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0092",
+        "0841"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S101",
+      "code": "G6-S101-52",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0841",
+        "1042"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S102",
+      "code": "G6-S102-6B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0464",
+        "1042"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S103",
+      "code": "G6-S103-35",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0404",
+        "0464"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S104",
+      "code": "G6-S104-86",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0359",
+        "0404"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S105",
+      "code": "G6-S105-1A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0143",
+        "0359"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S106",
+      "code": "G6-S106-E3",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0143",
+        "0755"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S107",
+      "code": "G6-S107-51",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0088",
+        "0755"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S108",
+      "code": "G6-S108-FC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0088",
+        "0124"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S109",
+      "code": "G6-S109-63",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0124",
+        "0891"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S110",
+      "code": "G6-S110-8A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0074",
+        "0879",
+        "0891"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S111",
+      "code": "G6-S111-AD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0074",
+        "0079"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S112",
+      "code": "G6-S112-F6",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0079",
+        "0872"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S113",
+      "code": "G6-S113-AA",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0671",
+        "0872"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S114",
+      "code": "G6-S114-A1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0671",
+        "0919"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S115",
+      "code": "G6-S115-FF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0425",
+        "0919"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S116",
+      "code": "G6-S116-02",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0425",
+        "0426"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S117",
+      "code": "G6-S117-92",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0396",
+        "0426"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S118",
+      "code": "G6-S118-19",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0129",
+        "0396"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S119",
+      "code": "G6-S119-AC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0127",
+        "0129",
+        "0386"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S120",
+      "code": "G6-S120-19",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0386",
+        "1088"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S121",
+      "code": "G6-S121-F4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0169",
+        "1088"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S122",
+      "code": "G6-S122-9B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0169",
+        "0373"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S123",
+      "code": "G6-S123-EB",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0222",
+        "0373"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S124",
+      "code": "G6-S124-F4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0222",
+        "0278"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S125",
+      "code": "G6-S125-CB",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0278",
+        "0433"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S126",
+      "code": "G6-S126-79",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0175",
+        "0433",
+        "0782"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S127",
+      "code": "G6-S127-AE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0175",
+        "0857"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S128",
+      "code": "G6-S128-44",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0415",
+        "0857"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S129",
+      "code": "G6-S129-15",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0415",
+        "0438"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S130",
+      "code": "G6-S130-5B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0028",
+        "0438"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S131",
+      "code": "G6-S131-A8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0028",
+        "0083",
+        "0109"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S132",
+      "code": "G6-S132-4F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0083",
+        "0123"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S133",
+      "code": "G6-S133-66",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0123",
+        "0390"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S134",
+      "code": "G6-S134-DE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0390",
+        "0503"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S135",
+      "code": "G6-S135-EF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0102",
+        "0503",
+        "1187"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S136",
+      "code": "G6-S136-02",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "1013",
+        "1187"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S137",
+      "code": "G6-S137-EF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0128",
+        "0569",
+        "1013"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S138",
+      "code": "G6-S138-98",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0569",
+        "0600"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S139",
+      "code": "G6-S139-CD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0600",
+        "0895"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S140",
+      "code": "G6-S140-F4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0086",
+        "0779",
+        "0895"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S141",
+      "code": "G6-S141-17",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0086",
+        "0130"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S142",
+      "code": "G6-S142-BD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0130",
+        "0858"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S143",
+      "code": "G6-S143-1A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0274",
+        "0858"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S144",
+      "code": "G6-S144-C5",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0274",
+        "1226"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S145",
+      "code": "G6-S145-4E",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0870",
+        "0893",
+        "1226"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S146",
+      "code": "G6-S146-33",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0850",
+        "0893"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S147",
+      "code": "G6-S147-85",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0073",
+        "0087",
+        "0850"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S148",
+      "code": "G6-S148-EC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0073",
+        "0865"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S149",
+      "code": "G6-S149-D7",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0076",
+        "0865"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S150",
+      "code": "G6-S150-D9",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0076",
+        "0597"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S151",
+      "code": "G6-S151-E2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0331",
+        "0381",
+        "0597"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S152",
+      "code": "G6-S152-DD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0381",
+        "0745"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S153",
+      "code": "G6-S153-55",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0327",
+        "0745",
+        "1198"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S154",
+      "code": "G6-S154-B2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0327",
+        "0883"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S155",
+      "code": "G6-S155-48",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0369",
+        "0883",
+        "1225"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S156",
+      "code": "G6-S156-4E",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0369",
+        "0863"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S157",
+      "code": "G6-S157-F2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0643",
+        "0863"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S158",
+      "code": "G6-S158-7E",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0643",
+        "0652",
+        "0864"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S159",
+      "code": "G6-S159-49",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0864",
+        "1034"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S160",
+      "code": "G6-S160-79",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0693",
+        "1034",
+        "1047"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S161",
+      "code": "G6-S161-31",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0375",
+        "1047"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S162",
+      "code": "G6-S162-08",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0329",
+        "0375",
+        "0860"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S163",
+      "code": "G6-S163-4F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0329",
+        "1169"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S164",
+      "code": "G6-S164-AF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0748",
+        "1089",
+        "1169"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S165",
+      "code": "G6-S165-A6",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0187",
+        "0748"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S166",
+      "code": "G6-S166-EE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0187",
+        "0339"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S167",
+      "code": "G6-S167-22",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0339",
+        "0605",
+        "1203"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S168",
+      "code": "G6-S168-46",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "1179",
+        "1203"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S169",
+      "code": "G6-S169-FA",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0400",
+        "0697",
+        "1179"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S170",
+      "code": "G6-S170-BD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0081",
+        "0697"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S171",
+      "code": "G6-S171-27",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0081",
+        "0358"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S172",
+      "code": "G6-S172-D0",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0027",
+        "0358",
+        "0972"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S173",
+      "code": "G6-S173-CF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0027",
+        "0537"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S174",
+      "code": "G6-S174-6A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0378",
+        "0537",
+        "1174"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S175",
+      "code": "G6-S175-92",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0409",
+        "0681",
+        "1174"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S176",
+      "code": "G6-S176-3E",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0502",
+        "0681"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S177",
+      "code": "G6-S177-CF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0078",
+        "0502",
+        "1223"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S178",
+      "code": "G6-S178-F5",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0078",
+        "0611"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S179",
+      "code": "G6-S179-3E",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0611",
+        "0882",
+        "1083"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S180",
+      "code": "G6-S180-75",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0405",
+        "0577",
+        "0882"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S181",
+      "code": "G6-S181-40",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0405",
+        "0486"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S182",
+      "code": "G6-S182-A0",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0380",
+        "0401",
+        "0486"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S183",
+      "code": "G6-S183-F7",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0380",
+        "0545"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S184",
+      "code": "G6-S184-55",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0413",
+        "0545",
+        "1204"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S185",
+      "code": "G6-S185-CD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0367",
+        "0413",
+        "1180"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S186",
+      "code": "G6-S186-81",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0367",
+        "0824"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S187",
+      "code": "G6-S187-D5",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0350",
+        "0392",
+        "0824"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S188",
+      "code": "G6-S188-B1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0392",
+        "0699"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S189",
+      "code": "G6-S189-FA",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0424",
+        "0699",
+        "1033"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S190",
+      "code": "G6-S190-D2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0424",
+        "0715",
+        "1082"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S191",
+      "code": "G6-S191-6A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0085",
+        "0715"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S192",
+      "code": "G6-S192-7A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0085",
+        "0422",
+        "0758"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S193",
+      "code": "G6-S193-4A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0422",
+        "0610",
+        "0794"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S194",
+      "code": "G6-S194-B4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0528",
+        "0794",
+        "1050"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S195",
+      "code": "G6-S195-22",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0528",
+        "0793",
+        "0976"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S196",
+      "code": "G6-S196-73",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0398",
+        "0793",
+        "1032"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S197",
+      "code": "G6-S197-C2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0398",
+        "0538",
+        "0714"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S198",
+      "code": "G6-S198-11",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0121",
+        "0714",
+        "1221"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S199",
+      "code": "G6-S199-47",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0612",
+        "0711",
+        "1221"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S200",
+      "code": "G6-S200-06",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0711",
+        "0729",
+        "0810"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S201",
+      "code": "G6-S201-60",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0106",
+        "0539",
+        "0729"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S202",
+      "code": "G6-S202-5E",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0080",
+        "0539"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S203",
+      "code": "G6-S203-BE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0080",
+        "0669",
+        "0795"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S204",
+      "code": "G6-S204-47",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0332",
+        "0727",
+        "0795"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S205",
+      "code": "G6-S205-71",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0347",
+        "0389",
+        "0727",
+        "1123"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S206",
+      "code": "G6-S206-2B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0142",
+        "0272",
+        "0347"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S207",
+      "code": "G6-S207-A6",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0142",
+        "0470",
+        "0722"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S208",
+      "code": "G6-S208-F1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0171",
+        "0658",
+        "0722"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S209",
+      "code": "G6-S209-C2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0658",
+        "0799",
+        "0854"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S210",
+      "code": "G6-S210-AD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0653",
+        "0854",
+        "1173"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S211",
+      "code": "G6-S211-7B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0653",
+        "0736",
+        "1017"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S212",
+      "code": "G6-S212-31",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0313",
+        "0736",
+        "1222"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S213",
+      "code": "G6-S213-BD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0313",
+        "0408",
+        "0798"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S214",
+      "code": "G6-S214-C4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0632",
+        "0640",
+        "0798"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S215",
+      "code": "G6-S215-88",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0383",
+        "0632",
+        "0813",
+        "1184"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S216",
+      "code": "G6-S216-6C",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0249",
+        "0818",
+        "1049",
+        "1184"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S217",
+      "code": "G6-S217-E2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0738",
+        "1049",
+        "1190"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S218",
+      "code": "G6-S218-5E",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0308",
+        "0524",
+        "0738",
+        "0817"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S219",
+      "code": "G6-S219-2F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0090",
+        "0775",
+        "0817"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S220",
+      "code": "G6-S220-B9",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0111",
+        "0584",
+        "0775",
+        "0851"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S221",
+      "code": "G6-S221-BC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0111",
+        "0889",
+        "0970"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S222",
+      "code": "G6-S222-26",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0608",
+        "0889",
+        "1197",
+        "1212"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S223",
+      "code": "G6-S223-65",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0372",
+        "0963",
+        "1212"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S224",
+      "code": "G6-S224-1D",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0645",
+        "0958",
+        "0963",
+        "1014"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S225",
+      "code": "G6-S225-6B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0337",
+        "0544",
+        "0796",
+        "1014"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S226",
+      "code": "G6-S226-CA",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0345",
+        "0579",
+        "0796"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S227",
+      "code": "G6-S227-26",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0218",
+        "0579",
+        "0776",
+        "1219"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S228",
+      "code": "G6-S228-A5",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0218",
+        "0705",
+        "0971"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S229",
+      "code": "G6-S229-A1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0646",
+        "0648",
+        "0678",
+        "0971"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S230",
+      "code": "G6-S230-87",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0379",
+        "0648",
+        "0797",
+        "1189"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S231",
+      "code": "G6-S231-19",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0263",
+        "0402",
+        "0797",
+        "0890"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S232",
+      "code": "G6-S232-23",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0402",
+        "0493",
+        "0650",
+        "1011"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S233",
+      "code": "G6-S233-CA",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0340",
+        "0492",
+        "0804",
+        "1011"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S234",
+      "code": "G6-S234-FA",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0259",
+        "0492",
+        "0570",
+        "0892"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S235",
+      "code": "G6-S235-57",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0257",
+        "0259",
+        "0468",
+        "0816"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S236",
+      "code": "G6-S236-13",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0468",
+        "0563",
+        "0855",
+        "1213"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S237",
+      "code": "G6-S237-32",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0563",
+        "0655",
+        "0676",
+        "0769"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S238",
+      "code": "G6-S238-B4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0769",
+        "0944",
+        "1188",
+        "1192"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S239",
+      "code": "G6-S239-9D",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0265",
+        "0410",
+        "0778",
+        "1192"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S240",
+      "code": "G6-S240-59",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0265",
+        "0609",
+        "0771",
+        "0875"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S241",
+      "code": "G6-S241-1F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0394",
+        "0754",
+        "0875",
+        "0974"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S242",
+      "code": "G6-S242-D1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0514",
+        "0974",
+        "1024",
+        "1122"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S243",
+      "code": "G6-S243-0F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0595",
+        "0668",
+        "0761",
+        "1122"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S244",
+      "code": "G6-S244-62",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0261",
+        "0385",
+        "0458",
+        "0568"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S245",
+      "code": "G6-S245-EC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0013",
+        "0170",
+        "0568",
+        "0603"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S246",
+      "code": "G6-S246-4D",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0299",
+        "0604",
+        "0750",
+        "0920"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S247",
+      "code": "G6-S247-6B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0299",
+        "0479",
+        "0488",
+        "0752"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S248",
+      "code": "G6-S248-81",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0488",
+        "0489",
+        "0753",
+        "0866"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S249",
+      "code": "G6-S249-3F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0070",
+        "0341",
+        "0481",
+        "0874"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S250",
+      "code": "G6-S250-D5",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0481",
+        "0490",
+        "0716",
+        "0742"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S251",
+      "code": "G6-S251-56",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0556",
+        "0757",
+        "0772",
+        "1084"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S252",
+      "code": "G6-S252-71",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0565",
+        "0844",
+        "0894",
+        "1012"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S253",
+      "code": "G6-S253-22",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0007",
+        "0066",
+        "0565",
+        "0792"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S254",
+      "code": "G6-S254-79",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0066",
+        "0067",
+        "0068",
+        "0099"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S255",
+      "code": "G6-S255-A7",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0099",
+        "0100",
+        "0113",
+        "0150"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S256",
+      "code": "G6-S256-9A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0069",
+        "0071",
+        "0110",
+        "0672"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S257",
+      "code": "G6-S257-D1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0097",
+        "0550",
+        "0672",
+        "1199"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S258",
+      "code": "G6-S258-42",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0550",
+        "0692",
+        "0735",
+        "0786"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S259",
+      "code": "G6-S259-DB",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0021",
+        "0692",
+        "0975",
+        "1052"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S260",
+      "code": "G6-S260-7F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0021",
+        "0075",
+        "0117",
+        "0370"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S261",
+      "code": "G6-S261-A0",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0397",
+        "0435",
+        "0806",
+        "0869"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S262",
+      "code": "G6-S262-E7",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0435",
+        "0482",
+        "0513",
+        "0607"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S263",
+      "code": "G6-S263-9D",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0254",
+        "0607",
+        "0641",
+        "0780"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S264",
+      "code": "G6-S264-C8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0254",
+        "0474",
+        "0649",
+        "0651"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S265",
+      "code": "G6-S265-92",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0473",
+        "0718",
+        "1018",
+        "1051"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S266",
+      "code": "G6-S266-47",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0112",
+        "0335",
+        "0423",
+        "0718"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S267",
+      "code": "G6-S267-26",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0096",
+        "0154",
+        "0279",
+        "0412"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S268",
+      "code": "G6-S268-E4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0009",
+        "0236",
+        "0477",
+        "0803"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S269",
+      "code": "G6-S269-D6",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0371",
+        "0477",
+        "0657",
+        "0734"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S270",
+      "code": "G6-S270-C6",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0191",
+        "0349",
+        "0371",
+        "0476"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S271",
+      "code": "G6-S271-F2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0114",
+        "0434",
+        "0476",
+        "0613"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S272",
+      "code": "G6-S272-6A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0012",
+        "0613",
+        "0788",
+        "0986"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S273",
+      "code": "G6-S273-E4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0012",
+        "0015",
+        "0026",
+        "0660"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S274",
+      "code": "G6-S274-BB",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0029",
+        "0132",
+        "0134",
+        "0660"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S275",
+      "code": "G6-S275-62",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0134",
+        "0135",
+        "0136",
+        "0138"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S276",
+      "code": "G6-S276-2F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0137",
+        "0139",
+        "0141",
+        "0173"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S277",
+      "code": "G6-S277-96",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0151",
+        "0336",
+        "0475",
+        "0504"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S278",
+      "code": "G6-S278-AC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0475",
+        "0494",
+        "0498",
+        "0557"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S279",
+      "code": "G6-S279-84",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0014",
+        "0131",
+        "0133",
+        "0983"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S280",
+      "code": "G6-S280-74",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0133",
+        "0160",
+        "0665",
+        "0856"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S281",
+      "code": "G6-S281-EC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0017",
+        "0019",
+        "0160",
+        "0432"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S282",
+      "code": "G6-S282-B8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0019",
+        "0442",
+        "0530",
+        "0703"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S283",
+      "code": "G6-S283-EC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0384",
+        "0667",
+        "0703",
+        "0744"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S284",
+      "code": "G6-S284-04",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0247",
+        "0631",
+        "0656",
+        "0708"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S285",
+      "code": "G6-S285-52",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0348",
+        "0631",
+        "0726",
+        "0768"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S286",
+      "code": "G6-S286-07",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0346",
+        "0451",
+        "0485",
+        "0726"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S287",
+      "code": "G6-S287-21",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0431",
+        "0451",
+        "0480",
+        "0675"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S288",
+      "code": "G6-S288-85",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0167",
+        "0244",
+        "0682",
+        "0683"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S289",
+      "code": "G6-S289-95",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0163",
+        "0312",
+        "0343",
+        "0382"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S290",
+      "code": "G6-S290-BE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0382",
+        "0440",
+        "0811",
+        "0839"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S291",
+      "code": "G6-S291-B8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0230",
+        "0448",
+        "0634",
+        "0950"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S292",
+      "code": "G6-S292-C2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0024",
+        "0025",
+        "0951",
+        "0953"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S293",
+      "code": "G6-S293-21",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0025",
+        "0030",
+        "0220",
+        "0633"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S294",
+      "code": "G6-S294-F3",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0072",
+        "0193",
+        "0441",
+        "0512"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S295",
+      "code": "G6-S295-BE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0166",
+        "0168",
+        "0204",
+        "0512"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S296",
+      "code": "G6-S296-6B",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0011",
+        "0016",
+        "0101",
+        "0168"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S297",
+      "code": "G6-S297-77",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0016",
+        "0210",
+        "0452",
+        "0670"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S298",
+      "code": "G6-S298-05",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0439",
+        "0452",
+        "0928",
+        "0936"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S299",
+      "code": "G6-S299-29",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0439",
+        "0602",
+        "0639",
+        "0644"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S300",
+      "code": "G6-S300-EF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0679",
+        "0925",
+        "0929",
+        "0932"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S301",
+      "code": "G6-S301-24",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0927",
+        "0929",
+        "0930",
+        "0931"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S302",
+      "code": "G6-S302-42",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0008",
+        "0541",
+        "0774",
+        "0777"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S303",
+      "code": "G6-S303-43",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0008",
+        "0061",
+        "0238",
+        "0561"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S304",
+      "code": "G6-S304-F1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0158",
+        "0558",
+        "0695",
+        "0808"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S305",
+      "code": "G6-S305-6F",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0197",
+        "0445",
+        "0559",
+        "0689"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S306",
+      "code": "G6-S306-77",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0177",
+        "0328",
+        "0689",
+        "0760"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S307",
+      "code": "G6-S307-41",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0122",
+        "0214",
+        "0330",
+        "0487"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S308",
+      "code": "G6-S308-AE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0820",
+        "0823",
+        "1058",
+        "1090"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S309",
+      "code": "G6-S309-79",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0437",
+        "0688",
+        "0698",
+        "1093"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S310",
+      "code": "G6-S310-85",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0179",
+        "0228",
+        "0564",
+        "0686"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S311",
+      "code": "G6-S311-21",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0060",
+        "0206",
+        "0686",
+        "0690"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S312",
+      "code": "G6-S312-53",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0010",
+        "0206",
+        "0636",
+        "0673"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S313",
+      "code": "G6-S313-81",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0152",
+        "0224",
+        "0234",
+        "0527"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S314",
+      "code": "G6-S314-ED",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0155",
+        "0234",
+        "0334",
+        "0562"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S315",
+      "code": "G6-S315-A2",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0157",
+        "0701",
+        "0751",
+        "0767"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S316",
+      "code": "G6-S316-22",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0153",
+        "0156",
+        "0429",
+        "0598"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S317",
+      "code": "G6-S317-03",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0156",
+        "0232",
+        "0418",
+        "0428"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S318",
+      "code": "G6-S318-AE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0418",
+        "0463",
+        "0663",
+        "0709"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S319",
+      "code": "G6-S319-C8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0376",
+        "0491",
+        "0536",
+        "0578"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S320",
+      "code": "G6-S320-B8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0212",
+        "0478",
+        "0516",
+        "0659"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S321",
+      "code": "G6-S321-6E",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0253",
+        "0295",
+        "0344",
+        "0554"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S322",
+      "code": "G6-S322-54",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0289",
+        "0296",
+        "0696",
+        "0743"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S323",
+      "code": "G6-S323-B3",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0280",
+        "0296",
+        "0411",
+        "0501"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S324",
+      "code": "G6-S324-DE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0300",
+        "0316",
+        "0484",
+        "0520"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S325",
+      "code": "G6-S325-75",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0216",
+        "0242",
+        "0574",
+        "0596"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S326",
+      "code": "G6-S326-EB",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0004",
+        "0005",
+        "0006",
+        "0022"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S327",
+      "code": "G6-S327-8A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0119",
+        "0294",
+        "0324",
+        "0393"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S328",
+      "code": "G6-S328-A9",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0406",
+        "0419",
+        "0756",
+        "0801"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S329",
+      "code": "G6-S329-B9",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0020",
+        "0200",
+        "0304",
+        "0495"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S330",
+      "code": "G6-S330-B4",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0181",
+        "0208",
+        "0496",
+        "0555"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S331",
+      "code": "G6-S331-38",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0093",
+        "0095",
+        "0208",
+        "0292"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S332",
+      "code": "G6-S332-60",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0023",
+        "0202",
+        "0443",
+        "0500"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S333",
+      "code": "G6-S333-B0",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0094",
+        "0457",
+        "0510",
+        "0532"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S334",
+      "code": "G6-S334-FC",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0018",
+        "0094",
+        "0115",
+        "0183"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S335",
+      "code": "G6-S335-77",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0183",
+        "0239",
+        "0286",
+        "0387"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S336",
+      "code": "G6-S336-1C",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0091",
+        "0284",
+        "0303",
+        "0305"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S337",
+      "code": "G6-S337-39",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0091",
+        "0189",
+        "0226",
+        "0258"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S338",
+      "code": "G6-S338-7A",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0185",
+        "0360",
+        "0362",
+        "0576"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S339",
+      "code": "G6-S339-F8",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0159",
+        "0195",
+        "0251",
+        "0281"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S340",
+      "code": "G6-S340-08",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0262",
+        "0301",
+        "0319",
+        "0320"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S341",
+      "code": "G6-S341-80",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0098",
+        "0116",
+        "0285",
+        "0307"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S342",
+      "code": "G6-S342-CE",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0062",
+        "0161",
+        "0165",
+        "0374"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S343",
+      "code": "G6-S343-AF",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0065",
+        "0298",
+        "0354",
+        "0430"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S344",
+      "code": "G6-S344-05",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0256",
+        "0267",
+        "0283",
+        "0288"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S345",
+      "code": "G6-S345-79",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0063",
+        "0213",
+        "0237",
+        "0255"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S346",
+      "code": "G6-S346-98",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0148",
+        "0172",
+        "0174",
+        "0182"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S347",
+      "code": "G6-S347-E1",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0038",
+        "0039",
+        "0041",
+        "0047"
+      ],
+      "total": 500,
+      "done": 0,
+      "remaining": 500,
+      "status": "todo",
+      "contributors": []
+    },
+    {
+      "id": "S348",
+      "code": "G6-S348-AD",
+      "priority": 1,
+      "stage": "story",
+      "tables": [
+        "0000",
+        "0001",
+        "0002",
+        "0003"
+      ],
+      "total": 457,
+      "done": 0,
+      "remaining": 457,
+      "status": "todo",
+      "contributors": []
+    }
+  ]
+}

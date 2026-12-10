@@ -1,0 +1,20 @@
+# Optional GitHub Action template (copy to .github/workflows/validate_pr.yml via GitHub UI
+# or after running `gh auth refresh -s workflow` to enable automated PR QA checks).
+name: Validate Hebrew Translation Submission
+
+on:
+  pull_request:
+    paths:
+      - 'submissions/*.tsv'
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate submitted TSV files
+        run: |
+          python3 scripts/validate_submission.py submissions/S*.tsv
