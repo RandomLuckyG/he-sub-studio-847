@@ -705,15 +705,18 @@
           if (data && data.ok) {
             relaySynced = true;
             const nowMs = Date.now();
-            const manifestTs = manifest?.updated_at ? Date.parse(manifest.updated_at) : 0;
+            const manifestMap = new Map((manifest?.shards || []).map((s) => [s.id, s]));
+            const relayCutoffMs = Date.parse(manifest?.relay_cutoff_at || "2026-12-10T11:16:57Z");
             for (const [sid, info] of Object.entries(data.claims || {})) {
               const ts = info.ts || nowMs;
               if (nowMs - ts > CLAIM_EXPIRY_MS) continue; // Auto-expire stale locks after 20 minutes
               activeClaims.set(sid, { user: info.user || "מתנדב", url: "", createdAt: ts });
             }
             for (const [sid, info] of Object.entries(data.submitted || {})) {
-              // Ignore Relay submissions older than the latest sync_community.bat (already merged or deliberately rejected!)
-              if (manifestTs && info?.ts && info.ts < manifestTs) continue;
+              // Ignore Relay entries from before the cutoff OR already merged into manifest.json (never hides unmerged Drive uploads!)
+              if (relayCutoffMs && info?.ts && info.ts < relayCutoffMs) continue;
+              const sh = manifestMap.get(sid);
+              if (sh && (sh.status === "done" || (sh.done >= (Number(info.done) || 0) && info.status !== "COMPLETE"))) continue;
               relaySubmitted.set(sid, info);
             }
             relayLeaderboard = {};
