@@ -85,12 +85,13 @@ h1 { margin: 0 0 4px; font-size: 25px; color: var(--pink); }
 .stat-box .val { font-size: 20px; font-weight: 800; font-family: Consolas, monospace; }
 .stat-box .lbl { font-size: 11px; color: var(--muted); }
 
-.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-label.field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+label.field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--muted); min-width: 0; }
 input, select {
   background: #0d1220; color: var(--text);
   border: 1px solid var(--border); border-radius: 8px;
   padding: 9px 11px; font-size: 14px; font-family: inherit;
+  width: 100%; min-width: 0;
 }
 input:focus, select:focus { outline: none; border-color: var(--cyan); }
 .ltr-input { direction: ltr; text-align: left; font-family: Consolas, monospace; }

@@ -22,26 +22,36 @@
       label: 'מפתח Gemini API (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">הוצא מפתח חינמי ב-15 שניות</a>)',
       placeholder: "AIzaSy...",
       models: [
-        { id: "gemini-2.5-flash", name: "gemini-2.5-flash (מומלץ — איכות הכי גבוהה)" },
-        { id: "gemini-2.5-flash-lite", name: "gemini-2.5-flash-lite (מהיר יותר / מכסה גדולה)" },
-        { id: "gemini-2.0-flash", name: "gemini-2.0-flash (גיבוי)" },
+        { id: "gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite (מומלץ — חינמי ומהיר!)" },
+        { id: "gemini-3.8-flash", name: "gemini-3.8-flash (חינמי / איכות גבוהה)" },
+        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (מאוזן ומהיר)" },
+        { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (Gemini 4 — איכות גבוהה)" },
+        { id: "gemini-4-argon", name: "gemini-4-argon (Pro בתשלום — Flagship)" },
+        { id: "gemini-4-carbon", name: "gemini-4-carbon (Pro בתשלום — Ultra)" },
+        { id: "gemini-3.1-pro-preview", name: "gemini-3.1-pro-preview (Pro בתשלום)" },
       ],
     },
     openai: {
       label: 'מפתח OpenAI API (<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>)',
       placeholder: "sk-...",
       models: [
-        { id: "gpt-4.1-mini", name: "gpt-4.1-mini (מומלץ — מהיר וזול)" },
-        { id: "gpt-4o-mini", name: "gpt-4o-mini (חסכוני מאוד)" },
-        { id: "gpt-4.1", name: "gpt-4.1 (איכות פרימיום)" },
+        { id: "gpt-6-luna", name: "gpt-6-luna (מומלץ — מהיר וחסכוני)" },
+        { id: "gpt-6.1-terra", name: "gpt-6.1-terra (מהיר ואיכותי לעברית)" },
+        { id: "gpt-6.2-sol", name: "gpt-6.2-sol (Pro בתשלום — מאוזן וחזק)" },
+        { id: "gpt-6.2-astra", name: "gpt-6.2-astra (Pro בתשלום — Flagship)" },
+        { id: "gpt-5.4", name: "gpt-5.4 (Pro בתשלום — גיבוי)" },
+        { id: "gpt-5-mini", name: "gpt-5-mini (חסכוני — גיבוי)" },
       ],
     },
     claude: {
       label: 'מפתח Anthropic Claude API (<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>)',
       placeholder: "sk-ant-...",
       models: [
-        { id: "claude-haiku-4-5-20251001", name: "claude-haiku-4.5 (מהיר וחסכוני)" },
-        { id: "claude-sonnet-4-5-20250929", name: "claude-sonnet-4.5 (איכות עלית לעברית)" },
+        { id: "claude-haiku-5-5", name: "claude-haiku-5-5 (מומלץ — מהיר וחסכוני)" },
+        { id: "claude-sonnet-5-5", name: "claude-sonnet-5-5 (Pro בתשלום — איכות עלית לעברית)" },
+        { id: "claude-opus-5-5", name: "claude-opus-5-5 (Pro בתשלום — Flagship)" },
+        { id: "claude-fable-5-2", name: "claude-fable-5-2 (Pro בתשלום — Ultra)" },
+        { id: "claude-sonnet-4-5", name: "claude-sonnet-4-5 (גיבוי)" },
       ],
     },
     custom: {
@@ -50,6 +60,7 @@
       models: [],
     },
   };
+  const liveDiscoveredModels = { gemini: null, openai: null, claude: null };
 
   // Global app state
   let manifest = null;
@@ -152,19 +163,102 @@
 
     if (!isCustom) {
       const sel = $("model-select");
-      sel.innerHTML = cfg.models
-        .map((m) => `<option value="${m.id}">${escapeHtml(m.name)}</option>`)
+      const list = liveDiscoveredModels[currentProvider] || cfg.models;
+      sel.innerHTML = list
+        .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`)
         .join("");
       const savedModel = localStorage.getItem(`g6he_model_${currentProvider}`);
-      if (savedModel && cfg.models.some((m) => m.id === savedModel)) {
+      if (savedModel && list.some((m) => m.id === savedModel)) {
         sel.value = savedModel;
+      } else if (list.length > 0) {
+        sel.value = list[0].id;
+        localStorage.setItem(`g6he_model_${currentProvider}`, list[0].id);
       }
     } else {
       $("custom-url").value =
         localStorage.getItem("g6he_custom_url") || "https://openrouter.ai/api/v1/chat/completions";
       $("custom-model").value =
-        localStorage.getItem("g6he_custom_model") || "google/gemini-2.5-flash";
+        localStorage.getItem("g6he_custom_model") || "google/gemini-3.5-flash-lite";
     }
+    const fetchBtn = $("btn-fetch-models");
+    if (fetchBtn) fetchBtn.classList.toggle("hidden", isCustom);
+  }
+
+  // ---- Live Model Discovery directly from Provider /models API ----
+  async function fetchLiveModelsForProvider(prov, key) {
+    const curated = PROVIDERS[prov]?.models || [];
+    const curatedMap = new Map(curated.map((m) => [m.id, m.name]));
+    let ids = [];
+
+    if (prov === "gemini") {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(key)}`
+      );
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      const skipRe = /embedding|imagen|veo|tts|audio|live|aqa|bison|gecko|robotics|computer-use|banana|decision|deep-research|2\.0-|1\.5-|1\.0-/i;
+      ids = (data.models || [])
+        .filter(
+          (m) =>
+            Array.isArray(m.supportedGenerationMethods) &&
+            m.supportedGenerationMethods.includes("generateContent") &&
+            /^models\/gemini-/i.test(m.name || "") &&
+            !skipRe.test(m.name || "")
+        )
+        .map((m) => m.name.replace(/^models\//, ""));
+    } else if (prov === "openai") {
+      const resp = await fetch("https://api.openai.com/v1/models", {
+        headers: { Authorization: `Bearer ${key}` },
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      const skipRe = /audio|realtime|transcribe|tts|whisper|dall-e|embedding|moderation|search|image|sora|codex-mini-latest|instruct|babbage|davinci|gpt-3\.5/i;
+      ids = (data.data || [])
+        .map((m) => m.id)
+        .filter((id) => /^(gpt-|o[1-9]|chatgpt-)/i.test(id) && !skipRe.test(id));
+    } else if (prov === "claude") {
+      const resp = await fetch("https://api.anthropic.com/v1/models?limit=50", {
+        headers: {
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true",
+        },
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      ids = (data.data || []).map((m) => m.id).filter((id) => /^claude-/i.test(id));
+    } else {
+      return [];
+    }
+
+    const uniqueIds = [...new Set(ids)];
+    // Sort: curated priority order first (newest/recommended on top), then remaining live models descending
+    const curatedOrder = new Map(curated.map((m, idx) => [m.id, idx]));
+    uniqueIds.sort((a, b) => {
+      const ia = curatedOrder.has(a) ? curatedOrder.get(a) : 999;
+      const ib = curatedOrder.has(b) ? curatedOrder.get(b) : 999;
+      if (ia !== ib) return ia - ib;
+      return b.localeCompare(a);
+    });
+
+    const merged = uniqueIds.map((id) => ({
+      id,
+      name: curatedMap.get(id) || `${id} (זוהה מהמפתח שלך)`,
+    }));
+
+    if (merged.length > 0) {
+      liveDiscoveredModels[prov] = merged;
+      if (currentProvider === prov) {
+        const prev = $("model-select").value;
+        const sel = $("model-select");
+        sel.innerHTML = merged
+          .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`)
+          .join("");
+        sel.value = merged.some((m) => m.id === prev) ? prev : merged[0].id;
+        localStorage.setItem(`g6he_model_${prov}`, sel.value);
+      }
+    }
+    return merged;
   }
 
   function getActiveModel() {
@@ -238,8 +332,18 @@
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: promptText }] }],
           generationConfig: {
-            temperature: 0.25,
             responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  h: { type: "STRING" },
+                  he: { type: "STRING" },
+                },
+                required: ["h", "he"],
+              },
+            },
           },
         }),
       });
@@ -248,7 +352,11 @@
         const msg = data?.error?.message || `HTTP ${resp.status}`;
         throw classifyApiError(resp.status, msg);
       }
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const text = parts
+        .filter((p) => !p.thought && typeof p.text === "string")
+        .map((p) => p.text)
+        .join("");
       const tok = (data?.usageMetadata?.totalTokenCount) || 0;
       return { text, tokens: tok };
     }
@@ -258,20 +366,24 @@
         currentProvider === "openai"
           ? "https://api.openai.com/v1/chat/completions"
           : $("custom-url").value.trim();
+      const payload = {
+        model,
+        messages: [
+          { role: "system", content: "Return ONLY a raw JSON array of objects with keys h and he. No markdown." },
+          { role: "user", content: promptText },
+        ],
+      };
+      // OpenAI GPT-5/GPT-6/o-series models reject custom temperature != 1; only send temperature on custom/legacy GPT-4
+      if (currentProvider === "custom" || /^gpt-4/i.test(model)) {
+        payload.temperature = 0.25;
+      }
       const resp = await fetch(url, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${key}`,
         },
-        body: JSON.stringify({
-          model,
-          temperature: 0.25,
-          messages: [
-            { role: "system", content: "Return ONLY a raw JSON array of objects with keys h and he. No markdown." },
-            { role: "user", content: promptText },
-          ],
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) {
@@ -295,7 +407,6 @@
         body: JSON.stringify({
           model,
           max_tokens: 8192,
-          temperature: 0.25,
           messages: [{ role: "user", content: promptText }],
         }),
       });
@@ -304,7 +415,10 @@
         const msg = data?.error?.message || `HTTP ${resp.status}`;
         throw classifyApiError(resp.status, msg);
       }
-      const text = (data?.content || []).map((c) => c.text || "").join("");
+      const text = (data?.content || [])
+        .filter((c) => c.type === "text" && typeof c.text === "string")
+        .map((c) => c.text)
+        .join("");
       const tok = (data?.usage?.input_tokens || 0) + (data?.usage?.output_tokens || 0);
       return { text, tokens: tok };
     }
@@ -1016,22 +1130,75 @@
       inp.type = inp.type === "password" ? "text" : "password";
     });
 
-    $("btn-test-key").addEventListener("click", async () => {
+    $("btn-fetch-models")?.addEventListener("click", async () => {
       const st = $("test-key-status");
+      const key = getApiKey();
+      if (!key) {
+        st.style.color = "var(--red)";
+        st.textContent = "❌ קודם הדבק מפתח API";
+        return;
+      }
       st.style.color = "var(--cyan)";
-      st.textContent = "בודק חיבור...";
+      st.textContent = "טוען מודלים זמינים ישירות מה-API...";
       try {
-        const res = await callProviderLLM('Return ONLY this exact JSON array: [{"h":"00000001","he":"שלום"}]');
-        const arr = parseJsonArrayRobust(res.text);
-        if (arr && arr.length >= 1) {
+        const list = await fetchLiveModelsForProvider(currentProvider, key);
+        if (list.length > 0) {
           st.style.color = "var(--teal)";
-          st.textContent = `✅ המפתח תקין ופעיל! (${currentProvider}/${getActiveModel()})`;
+          st.textContent = `✅ נטענו ${list.length} מודלים פעילים מהמפתח שלך! (נבחר: ${getActiveModel()})`;
         } else {
-          throw new Error("Unexpected response");
+          st.style.color = "var(--amber)";
+          st.textContent = "לא נמצאו מודלים חדשים — נשארים עם ברירת המחדל.";
         }
       } catch (e) {
         st.style.color = "var(--red)";
-        st.textContent = `❌ נכשל: ${e.message || e}`;
+        st.textContent = `❌ שגיאה בטעינת מודלים: ${e.message || e}`;
+      }
+    });
+
+    $("btn-test-key").addEventListener("click", async () => {
+      const st = $("test-key-status");
+      const testPrompt = 'Return ONLY this exact JSON array: [{"h":"00000001","he":"שלום"}]';
+      st.style.color = "var(--cyan)";
+      st.textContent = "בודק חיבור...";
+      try {
+        const res = await callProviderLLM(testPrompt);
+        const arr = parseJsonArrayRobust(res.text);
+        if (arr && arr.length >= 1) {
+          st.style.color = "var(--teal)";
+          st.textContent = `✅ המפתח תקין ופעיל! (${currentProvider} / ${getActiveModel()})`;
+          // Silently refresh live models list in background so user also sees every model available on their key
+          if (currentProvider !== "custom" && !liveDiscoveredModels[currentProvider]) {
+            fetchLiveModelsForProvider(currentProvider, getApiKey()).catch(() => {});
+          }
+          return;
+        }
+        throw new Error("Unexpected response");
+      } catch (e) {
+        const msg = String(e.message || e);
+        const isModelDeprecated = /no longer available|not found|does not exist|deprecated|invalid model/i.test(msg);
+        if (isModelDeprecated && currentProvider !== "custom") {
+          st.style.color = "var(--amber)";
+          st.textContent = "המודל שנבחר לא זמין למפתח הזה — מחפש אוטומטית מודל פעיל מהחשבון שלך...";
+          try {
+            const live = await fetchLiveModelsForProvider(currentProvider, getApiKey());
+            if (live.length > 0) {
+              // Pick a different live model if the failed one was first
+              const failedModel = getActiveModel();
+              const next = live.find((m) => m.id !== failedModel) || live[0];
+              $("model-select").value = next.id;
+              localStorage.setItem(`g6he_model_${currentProvider}`, next.id);
+              const retryRes = await callProviderLLM(testPrompt);
+              const retryArr = parseJsonArrayRobust(retryRes.text);
+              if (retryArr && retryArr.length >= 1) {
+                st.style.color = "var(--teal)";
+                st.textContent = `✅ הוחלף אוטומטית למודל פעיל והמפתח תקין! (${currentProvider} / ${next.id})`;
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+        st.style.color = "var(--red)";
+        st.textContent = `❌ נכשל: ${msg}`;
       }
     });
 

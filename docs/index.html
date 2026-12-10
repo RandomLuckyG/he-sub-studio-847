@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>סטודיו תרגום עברי RTL — פרויקט קהילתי מבוזר</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261210b">
 </head>
 <body>
 <div class="container">
@@ -74,7 +74,7 @@
 
       <label class="field hidden" id="custom-model-wrap">
         <span>שם המודל המדויק</span>
-        <input id="custom-model" type="text" class="ltr-input" placeholder="google/gemini-2.5-flash">
+        <input id="custom-model" type="text" class="ltr-input" placeholder="google/gemini-3.5-flash-lite">
       </label>
 
       <label class="field">
@@ -96,6 +96,7 @@
     <div class="btn-row">
       <button class="btn btn-ghost" id="btn-toggle-key">👁 הצג/הסתר מפתח</button>
       <button class="btn btn-cyan" id="btn-test-key">🔌 בדוק תקינות מפתח</button>
+      <button class="btn btn-ghost" id="btn-fetch-models">🔄 טען מודלים זמינים מהמפתח</button>
       <span id="test-key-status" style="font-size:13px"></span>
     </div>
 
@@ -192,6 +193,6 @@
   </section>
 
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=20261210b"></script>
 </body>
 </html>
