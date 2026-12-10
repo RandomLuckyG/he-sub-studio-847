@@ -63,6 +63,7 @@
   let detectedTierText = "אוטומטי (איכות + מהירות)";
   let detectedTierKind = "";
   let lastUploadedCount = 0;
+  let lastBlockQA = null; // { score, verdict, summary, fixedCount }
 
   // Global app state
   let manifest = null;
@@ -491,7 +492,7 @@
     return { kind: "other", message: errMsg };
   }
 
-  async function callProviderLLM(promptText, modelOverride, timeoutMs = 35000) {
+  async function callProviderLLM(promptText, modelOverride, timeoutMs = 35000, expectJsonObject = false) {
     const key = getApiKey();
     const model = modelOverride || getActiveModel();
     if (!key) throw { kind: "auth", message: "לא הוזן מפתח API" };
@@ -513,9 +514,9 @@
 
     if (currentProvider === "gemini") {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const genCfg = {
-        responseMimeType: "application/json",
-        responseSchema: {
+      const genCfg = { responseMimeType: "application/json" };
+      if (!expectJsonObject) {
+        genCfg.responseSchema = {
           type: "ARRAY",
           items: {
             type: "OBJECT",
@@ -525,8 +526,8 @@
             },
             required: ["h", "he"],
           },
-        },
-      };
+        };
+      }
       // Keep latency blazing fast (no wasted overthinking on single subtitle lines!)
       if (/gemini-3\.(?:5|1)-flash/i.test(model)) {
         genCfg.thinkingConfig = { thinkingLevel: "MINIMAL" };
@@ -560,10 +561,13 @@
         currentProvider === "openai"
           ? "https://api.openai.com/v1/chat/completions"
           : $("custom-url").value.trim();
+      const sysMsg = expectJsonObject
+        ? "Return ONLY a valid raw JSON object. No markdown fences."
+        : "Return ONLY a raw JSON array of objects with keys h and he. No markdown.";
       const payload = {
         model,
         messages: [
-          { role: "system", content: "Return ONLY a raw JSON array of objects with keys h and he. No markdown." },
+          { role: "system", content: sysMsg },
           { role: "user", content: promptText },
         ],
       };
@@ -975,6 +979,7 @@
     sb.classList.add("show");
 
     lastUploadedCount = 0;
+    lastBlockQA = null;
     $("btn-start").disabled = running || shardRows.length === 0;
     const clearBtn = $("btn-clear-local");
     if (clearBtn) clearBtn.disabled = false;
@@ -1069,6 +1074,78 @@
       // 3rd priority: next free TODO shard
       manifest.shards.find((s) => !skippedInSession.has(s.id) && effectiveShardStatus(s) === "todo");
     return pick || null;
+  }
+
+  // ---- End-of-Block Volunteer AI Quality Review + Auto-Polish (runs on volunteer's own key!) ----
+  async function runEndOfBlockQualityAudit() {
+    if (!selectedShard || translations.size < 15) return null;
+    const pairs = shardRows
+      .filter((r) => translations.has(r.hash))
+      .map((r) => ({ h: r.hash, en: r.text, he: translations.get(r.hash) }));
+    if (pairs.length < 15) return null;
+
+    // Pick 35 stratified lines (25 spread across the block + 10 longest dialogue lines)
+    const maxSample = Math.min(35, pairs.length);
+    const chosen = new Set();
+    const step = pairs.length / Math.min(25, maxSample);
+    for (let i = 0; i < Math.min(25, maxSample); i++) chosen.add(Math.floor(i * step));
+    const byLen = pairs.map((p, idx) => ({ idx, len: p.en.length })).sort((a, b) => b.len - a.len);
+    for (const item of byLen) {
+      if (chosen.size >= maxSample) break;
+      chosen.add(item.idx);
+    }
+    const sample = [...chosen].sort((a, b) => a - b).map((i) => pairs[i]);
+    const sampleMap = new Map(sample.map((s) => [s.h, s]));
+
+    const linesTxt = sample.map((s) => `${s.h}\tEN: ${s.en}\tHE: ${s.he}`).join("\n");
+    const qaPrompt =
+      "You are a strict Lead Hebrew Game Localization QA Editor reviewing GTA VI story subtitles.\n" +
+      `Review these ${sample.length} translated lines from shard ${selectedShard.id}.\n` +
+      "1. Rate overall quality from 1.0 to 10.0 (natural spoken Israeli Hebrew, accurate male/female gender, GTA slang, intact tags & quotes).\n" +
+      "2. For any weak, robotic, literal, or gender-wrong line (up to 10 max), provide an improved Hebrew translation in `fixes` preserving ALL Rockstar tags (~...~) verbatim.\n" +
+      'Respond ONLY with raw JSON: {"score": 8.7, "verdict": "PASS", "summary_he": "סיכום קצר בעברית", "fixes": [{"h": "hash", "he": "תרגום משופר"}]}\n\n' +
+      linesTxt;
+
+    $("m-state").textContent = "בודק איכות AI...";
+    logLine(`[${selectedShard.id}] Running end-of-block AI quality audit on ${sample.length} lines...`);
+    try {
+      const res = await callProviderLLM(qaPrompt, undefined, 35000, true);
+      totalTokensUsed += res.tokens || 0;
+      let raw = String(res.text || "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "");
+      const a = raw.indexOf("{");
+      const b = raw.lastIndexOf("}");
+      if (a >= 0 && b > a) raw = raw.slice(a, b + 1);
+      const obj = JSON.parse(raw);
+
+      let fixedCount = 0;
+      for (const fx of obj.fixes || []) {
+        const h = String(fx?.h || fx?.hash || "").trim().toLowerCase();
+        const he = String(fx?.he || fx?.hebrew || "").trim();
+        const orig = sampleMap.get(h);
+        if (orig && he && he !== orig.he && validateLineQA(orig.en, he).ok) {
+          translations.set(h, he);
+          fixedCount++;
+        }
+      }
+      if (fixedCount > 0) {
+        saveLocalProgress();
+        renderPreviewRows();
+      }
+
+      const score = Number(obj.score);
+      const cleanScore = Number.isFinite(score) ? Math.max(1, Math.min(10, score)) : null;
+      const verdict = cleanScore !== null ? (cleanScore >= 7.5 ? "PASS" : "LOW_QUALITY") : "PASS";
+      const summary = String(obj.summary_he || "").replace(/[\r\n\t]+/g, " ").slice(0, 140);
+      lastBlockQA = { score: cleanScore, verdict, summary, fixedCount };
+      logLine(
+        `[${selectedShard.id}] AI Quality Audit: ${cleanScore !== null ? cleanScore.toFixed(1) + "/10" : "OK"} (${verdict}, auto-polished ${fixedCount} line(s)) — ${summary}`
+      );
+      return lastBlockQA;
+    } catch (e) {
+      lastBlockQA = { score: null, verdict: "SKIPPED", summary: "", fixedCount: 0 };
+      logLine(`[${selectedShard.id}] End-of-block AI QA skipped (${e?.message || e}) — uploading translations safely.`);
+      return null;
+    }
   }
 
   async function runTranslationLoop() {
@@ -1203,6 +1280,8 @@
           completedShardsThisSession++;
           skippedInSession.add(selectedShard.id);
           logLine(`COMPLETE: ${selectedShard.id} (${translations.size}/${shardRows.length} lines).`);
+          // Run 1 fast end-of-block AI Quality Audit + Auto-Polish on the volunteer's own key BEFORE upload!
+          await runEndOfBlockQualityAudit();
           if (DRIVE_RELAY_URL && translations.size > 0) {
             await autoUploadToDrive(buildSubmissionPayload());
           } else if ($("chk-auto-next").checked && translations.size > 0) {
@@ -1485,6 +1564,13 @@
       `# translated=${done}/${total}`,
       `# provider=${currentProvider}/${getActiveModel()}`,
       `# contributor=${contrib}`,
+      ...(lastBlockQA
+        ? [
+            `# qa_score=${lastBlockQA.score !== null ? lastBlockQA.score.toFixed(1) : "unverified"}`,
+            `# qa_verdict=${lastBlockQA.verdict || "PASS"}`,
+            ...(lastBlockQA.summary ? [`# qa_summary=${lastBlockQA.summary}`] : []),
+          ]
+        : []),
       `# timestamp=${new Date().toISOString()}`,
       "hash\thebrew",
     ];
