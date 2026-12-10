@@ -714,7 +714,7 @@
         return true;
       }
       if (data && data.error === "already_claimed") {
-        showBanner("err-banner", `⚠️ בלוק ${sid} כבר נתפס כרגע ע"י <b>${escapeHtml(data.claimed_by)}</b> — לחץ "בחר לי אוטומטית" לבלוק הבא!`);
+        showBanner("err-banner", `⚠️ בלוק ${sid} כבר נתפס כרגע ע"י <b>${escapeHtml(data.claimed_by)}</b> — מדלג אוטומטית לבלוק פנוי אחר!`);
         return false;
       }
     } catch (e) {
@@ -739,7 +739,10 @@
     let liveExtraUnique = 0;
     for (const sh of manifest.shards) {
       const sub = relaySubmitted.get(sh.id);
-      if (sub && sub.done > sh.done) {
+      if (!sub || sh.status === "done") continue;
+      if (sub.status === "COMPLETE") {
+        liveExtraUnique += sh.remaining;
+      } else if (sub.done > sh.done) {
         liveExtraUnique += Math.min(sh.total, sub.done) - sh.done;
       }
     }
@@ -822,12 +825,19 @@
     grid.innerHTML = filtered
       .map((sh) => {
         const st = effectiveShardStatus(sh);
+        const sub = relaySubmitted.get(sh.id);
+        const liveRem =
+          st === "done"
+            ? 0
+            : sub && sub.status === "PARTIAL" && sub.done > sh.done
+              ? Math.max(0, sh.total - sub.done)
+              : sh.remaining;
         const icon = st === "done" ? "✅" : st === "claimed" ? "🟡" : st === "partial" ? "🟠" : "🟢";
         const meta =
           st === "done"
             ? `${sh.total}/${sh.total}`
             : st === "partial"
-              ? `נותרו ${sh.remaining}/${sh.total}`
+              ? `נותרו ${liveRem}/${sh.total}`
               : st === "claimed"
                 ? `תפוס (${activeClaims.get(sh.id)?.user || ""})`
                 : `${sh.remaining} שורות`;
@@ -891,7 +901,12 @@
     for (let i = 1; i < lines.length; i++) {
       const parts = lines[i].split("\t");
       if (parts.length >= 3) {
-        shardRows.push({ hash: parts[0].trim().toLowerCase(), table: parts[1].trim(), text: parts.slice(2).join("\t") });
+        // Unwrap RFC-4180 CSV quotes emitted by Python csv.writer when English text contains double quotes
+        let rawTxt = parts.slice(2).join("\t");
+        if (rawTxt.length >= 2 && rawTxt.startsWith('"') && rawTxt.endsWith('"')) {
+          rawTxt = rawTxt.slice(1, -1).replace(/""/g, '"');
+        }
+        shardRows.push({ hash: parts[0].trim().toLowerCase(), table: parts[1].trim(), text: rawTxt });
       }
     }
 

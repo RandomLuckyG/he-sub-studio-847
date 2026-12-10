@@ -57,9 +57,14 @@ def validate_submission(repo_root: Path, sub_path: Path) -> int:
     valid = 0
     invalid = 0
     unknown = 0
-    for row in csv.DictReader(data_lines, delimiter="\t"):
-        h = (row.get("hash") or row.get("h") or "").strip().lower()
-        he = (row.get("hebrew") or row.get("he") or "").strip()
+    for idx, ln in enumerate(data_lines):
+        if "\t" not in ln:
+            continue
+        h, he = ln.split("\t", 1)
+        h = h.strip().lower()
+        he = he.strip()
+        if idx == 0 and h in ("hash", "h"):
+            continue
         if not h or not he:
             continue
         if h not in master:
