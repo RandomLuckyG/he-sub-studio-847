@@ -14,6 +14,8 @@
   const CLAIM_EXPIRY_MS = 2 * 60 * 60 * 1000; // 2 hours
   const TOKEN_RE = /~[^~]{1,64}~|<\/?b>/g;
   const HEBREW_RE = /[\u0590-\u05FF]/;
+  // Optional Google Apps Script Web App URL for 1-click Auto-Upload to Google Drive + Live Locks
+  const DRIVE_RELAY_URL = "";
 
   const PROVIDERS = {
     gemini: {
@@ -53,6 +55,8 @@
   let manifest = null;
   let glossaryText = "";
   let activeClaims = new Map(); // shardId -> { user, url, createdAt }
+  let relaySubmitted = new Map(); // shardId -> { status, done, total, last_user }
+  let relayLeaderboard = {};
   let currentFilter = "available";
   let currentProvider = localStorage.getItem("g6he_provider") || "gemini";
 
@@ -66,6 +70,8 @@
   let retryCount = 0;
   let startTimeMs = 0;
   let linesTranslatedThisSession = 0;
+  let completedShardsThisSession = 0;
+  const skippedInSession = new Set();
 
   const $ = (id) => document.getElementById(id);
 
@@ -318,9 +324,35 @@
     throw new Error("Response JSON is not an array");
   }
 
-  // ---- GitHub Issues Live Claim/Lock Fetcher ----
+  // ---- Live Claims & Submitted Sync (Google Drive Relay + GitHub Issues fallback) ----
   async function refreshGitHubClaims() {
     activeClaims.clear();
+    relaySubmitted.clear();
+    relayLeaderboard = {};
+
+    // 1. Live Google Drive Relay state (if configured)
+    if (DRIVE_RELAY_URL) {
+      try {
+        const r = await fetch(`${DRIVE_RELAY_URL}?action=state&t=${Date.now()}`, { redirect: "follow" });
+        if (r.ok) {
+          const data = await r.json();
+          if (data && data.ok) {
+            for (const [sid, info] of Object.entries(data.claims || {})) {
+              activeClaims.set(sid, { user: info.user || "מתנדב", url: "", createdAt: info.ts || Date.now() });
+            }
+            for (const [sid, info] of Object.entries(data.submitted || {})) {
+              relaySubmitted.set(sid, info);
+            }
+            relayLeaderboard = data.leaderboard || {};
+            logLine(`Synced Drive Relay: ${activeClaims.size} active lock(s), ${relaySubmitted.size} live upload(s).`);
+          }
+        }
+      } catch (e) {
+        logLine(`Drive Relay sync skipped: ${e.message || e}`);
+      }
+    }
+
+    // 2. Also sync GitHub Issues claims (works with zero backend)
     if (!manifest || !manifest.repo) return;
     try {
       const url = `https://api.github.com/repos/${manifest.repo}/issues?labels=claim&state=open&per_page=100`;
@@ -333,23 +365,88 @@
         if (!Number.isFinite(created) || now - created > CLAIM_EXPIRY_MS) continue;
         const matches = String(iss.title || "").toUpperCase().match(/\bS\d{3}\b/g) || [];
         for (const sid of matches) {
-          activeClaims.set(sid, {
-            user: iss.user?.login || "מתנדב",
-            url: iss.html_url,
-            createdAt: created,
-          });
+          if (!activeClaims.has(sid)) {
+            activeClaims.set(sid, {
+              user: iss.user?.login || "מתנדב",
+              url: iss.html_url,
+              createdAt: created,
+            });
+          }
         }
       }
-      logLine(`Synced GitHub claims: ${activeClaims.size} active lock(s) (<2h).`);
     } catch (e) {
-      logLine(`Claims fetch skipped: ${e.message || e}`);
+      logLine(`GitHub claims skipped: ${e.message || e}`);
     }
+  }
+
+  async function autoUploadToDrive(payload) {
+    if (!DRIVE_RELAY_URL || !payload || !selectedShard) return false;
+    try {
+      $("submit-hint").innerHTML = "☁️ מעלה אוטומטית ל-Google Drive...";
+      const resp = await fetch(DRIVE_RELAY_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "submit",
+          shard: selectedShard.id,
+          user: payload.contrib,
+          status: payload.statusStr,
+          done: payload.done,
+          total: payload.total,
+          content: payload.content,
+        }),
+      });
+      const data = await resp.json();
+      if (data && data.ok) {
+        $("submit-hint").innerHTML =
+          `✅ <strong>הועלה אוטומטית ל-Google Drive בהצלחה!</strong> (<code>${escapeHtml(data.saved_file)}</code> — ${payload.statusStr} ${payload.done}/${payload.total}) — אין צורך להעתיק או לשלוח כלום!`;
+        logLine(`AUTO-UPLOADED TO GOOGLE DRIVE: ${data.saved_file} (${payload.statusStr})`);
+        await refreshGitHubClaims();
+        renderDashboard();
+        renderShardGrid();
+        return true;
+      }
+      throw new Error(data?.error || "Upload failed");
+    } catch (e) {
+      $("submit-hint").innerHTML = `⚠️ העלאה אוטומטית נכשלה (${escapeHtml(e.message || e)}) — השתמש בכפתור ההורדה למטה.`;
+      logLine(`Drive auto-upload error: ${e.message || e}`);
+      return false;
+    }
+  }
+
+  async function claimShardOnRelay(sid) {
+    if (!DRIVE_RELAY_URL) return true;
+    const user = $("contributor-name").value.trim() || "מתנדב";
+    try {
+      const resp = await fetch(DRIVE_RELAY_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "claim", shard: sid, user }),
+      });
+      const data = await resp.json();
+      if (data && data.ok) {
+        logLine(`Locked ${sid} automatically on Drive Relay for 2h (${user}).`);
+        return true;
+      }
+      if (data && data.error === "already_claimed") {
+        showBanner("err-banner", `⚠️ בלוק ${sid} כבר נתפס כרגע ע"י <b>${escapeHtml(data.claimed_by)}</b> — לחץ "בחר לי אוטומטית" לבלוק הבא!`);
+        return false;
+      }
+    } catch (e) {
+      logLine(`Relay claim skipped: ${e.message || e}`);
+    }
+    return true;
   }
 
   // ---- Render Dashboard, Leaderboard & Shard Grid ----
   function effectiveShardStatus(sh) {
     if (sh.status === "done") return "done";
+    const sub = relaySubmitted.get(sh.id);
+    if (sub && sub.status === "COMPLETE") return "done";
     if (activeClaims.has(sh.id)) return "claimed";
+    if (sub && sub.status === "PARTIAL") return "partial";
     return sh.status; // 'partial' or 'todo'
   }
 
@@ -394,12 +491,19 @@
     $("st-todo").textContent = cTodo;
 
     const lb = $("leaderboard-box");
-    if (manifest.leaderboard && manifest.leaderboard.length > 0) {
-      lb.innerHTML = manifest.leaderboard
-        .slice(0, 12)
+    const combinedLb = new Map();
+    for (const row of manifest.leaderboard || []) {
+      combinedLb.set(row.name, (combinedLb.get(row.name) || 0) + row.lines);
+    }
+    for (const [name, cnt] of Object.entries(relayLeaderboard || {})) {
+      combinedLb.set(name, Math.max(combinedLb.get(name) || 0, Number(cnt) || 0));
+    }
+    const sortedLb = [...combinedLb.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
+    if (sortedLb.length > 0) {
+      lb.innerHTML = sortedLb
         .map(
-          (row, idx) =>
-            `<li><span>${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`} ${escapeHtml(row.name)}</span><span class="lb-lines">${row.lines.toLocaleString()} שורות</span></li>`
+          ([name, lines], idx) =>
+            `<li><span>${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`} ${escapeHtml(name)}</span><span class="lb-lines">${lines.toLocaleString()} שורות</span></li>`
         )
         .join("");
     }
@@ -549,6 +653,11 @@
     }
 
     const canExport = done > 0;
+    const driveBtn = $("btn-upload-drive");
+    if (driveBtn) {
+      driveBtn.classList.toggle("hidden", !DRIVE_RELAY_URL);
+      driveBtn.disabled = !canExport;
+    }
     $("btn-download").disabled = !canExport;
     $("btn-submit-github").disabled = !canExport || !manifest?.repo;
     $("btn-copy-tsv").disabled = !canExport;
@@ -590,162 +699,247 @@
     return running && !paused;
   }
 
+  async function pickNextFreeShard() {
+    if (!manifest) return null;
+    await refreshGitHubClaims();
+    renderDashboard();
+    renderShardGrid();
+    const pick =
+      manifest.shards.find((s) => !skippedInSession.has(s.id) && effectiveShardStatus(s) === "partial") ||
+      manifest.shards.find((s) => !skippedInSession.has(s.id) && effectiveShardStatus(s) === "todo");
+    return pick || null;
+  }
+
   async function runTranslationLoop() {
-    if (!selectedShard || shardRows.length === 0) return;
     if (!getApiKey()) {
       showBanner("err-banner", "❌ נא להזין מפתח API בשלב 1 לפני שמתחילים.");
       return;
     }
 
+    if (!selectedShard || shardRows.length === 0 || translations.size >= shardRows.length) {
+      const nextSh = await pickNextFreeShard();
+      if (!nextSh) {
+        showBanner("done-banner", "🎉 כל בלוקי הסיפור תפוסים או הושלמו! תודה ענקית!");
+        return;
+      }
+      await selectShardById(nextSh.id);
+    }
+
     running = true;
     paused = false;
     quotaStopped = false;
-    startTimeMs = Date.now();
-    linesTranslatedThisSession = 0;
+    if (startTimeMs === 0) startTimeMs = Date.now();
     showBanner(null, "");
     $("btn-start").disabled = true;
     $("btn-pause").disabled = false;
-    $("m-state").textContent = "מתרגם...";
 
     const batchSize = parseInt($("batch-size").value, 10) || 50;
     let consecutive429 = 0;
 
     while (running && !paused) {
-      const pending = shardRows.filter((r) => !translations.has(r.hash));
-      if (pending.length === 0) {
+      $("m-state").textContent = `נועל ${selectedShard.id}...`;
+      const claimOk = await claimShardOnRelay(selectedShard.id);
+      if (!claimOk) {
+        skippedInSession.add(selectedShard.id);
+        if ($("chk-auto-next").checked) {
+          logLine(`${selectedShard.id} is claimed — auto-picking next free shard...`);
+          const nextSh = await pickNextFreeShard();
+          if (!nextSh) {
+            running = false;
+            showBanner("done-banner", "🎉 אין כרגע עוד בלוקים פנויים — תודה ענקית!");
+            break;
+          }
+          await selectShardById(nextSh.id);
+          continue;
+        }
         running = false;
-        $("m-state").textContent = "הושלם ✅";
-        showBanner(
-          "done-banner",
-          `🎉 <strong>כל הכבוד! בלוק ${selectedShard.id} הושלם ב-100% (${translations.size}/${shardRows.length} שורות)!</strong><br>עבור עכשיו לשלב 4 למטה להורדה או העלאה ישירה ל-GitHub.`
-        );
-        logLine(`COMPLETE: ${selectedShard.id} (${translations.size}/${shardRows.length} lines).`);
+        $("m-state").textContent = "בלוק תפוס";
         break;
       }
+      $("m-state").textContent = `מתרגם ${selectedShard.id}...`;
 
-      const batch = pending.slice(0, batchSize);
-      logLine(`Sending batch of ${batch.length} lines via ${currentProvider}/${getActiveModel()}...`);
-
-      try {
-        const res = await callProviderLLM(buildTranslationPrompt(batch));
-        consecutive429 = 0;
-        totalTokensUsed += res.tokens || 0;
-
-        const parsed = parseJsonArrayRobust(res.text);
-        const batchMap = new Map(batch.map((r) => [r.hash, r]));
-        let accepted = 0;
-        const failedRows = [];
-
-        for (const item of parsed) {
-          const h = String(item?.h || item?.hash || "").trim().toLowerCase();
-          const he = String(item?.he || item?.hebrew || "").trim();
-          const orig = batchMap.get(h);
-          if (!orig) continue;
-          const qa = validateLineQA(orig.text, he);
-          if (qa.ok) {
-            translations.set(h, he);
-            accepted++;
-            linesTranslatedThisSession++;
-          } else {
-            failedRows.push({ row: orig, reason: qa.reason });
-          }
-        }
-
-        // Auto-retry any missing or tag-failed lines (1 targeted retry pass!)
-        const missingOrFailed = batch.filter((r) => !translations.has(r.hash));
-        if (missingOrFailed.length > 0 && missingOrFailed.length <= 15 && running && !paused) {
-          retryCount += missingOrFailed.length;
-          logLine(`Auto-retrying ${missingOrFailed.length} missing/tag-mismatch line(s)...`);
-          try {
-            const retryRes = await callProviderLLM(buildTranslationPrompt(missingOrFailed));
-            totalTokensUsed += retryRes.tokens || 0;
-            const retryParsed = parseJsonArrayRobust(retryRes.text);
-            const rMap = new Map(missingOrFailed.map((r) => [r.hash, r]));
-            for (const item of retryParsed) {
-              const h = String(item?.h || "").trim().toLowerCase();
-              const he = String(item?.he || "").trim();
-              const orig = rMap.get(h);
-              if (orig && validateLineQA(orig.text, he).ok) {
-                translations.set(h, he);
-                accepted++;
-                linesTranslatedThisSession++;
-              }
+      let shardFinishedCleanly = false;
+      while (running && !paused) {
+        const pending = shardRows.filter((r) => !translations.has(r.hash));
+        if (pending.length === 0) {
+          shardFinishedCleanly = true;
+          completedShardsThisSession++;
+          skippedInSession.add(selectedShard.id);
+          logLine(`COMPLETE: ${selectedShard.id} (${translations.size}/${shardRows.length} lines).`);
+          if (DRIVE_RELAY_URL && translations.size > 0) {
+            await autoUploadToDrive(buildSubmissionPayload());
+          } else if ($("chk-auto-next").checked && translations.size > 0) {
+            const p = buildSubmissionPayload();
+            if (p) {
+              const blob = new Blob([p.content], { type: "text/tab-separated-values;charset=utf-8" });
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(blob);
+              a.download = p.filename;
+              a.click();
+              URL.revokeObjectURL(a.href);
+              logLine(`Auto-downloaded ${p.filename} before moving to next shard.`);
             }
-          } catch (re) {
-            logLine(`Retry pass skipped: ${re.message || re}`);
           }
+          break;
         }
 
-        saveLocalProgress();
-        updateRunMetrics();
-        renderPreviewRows();
-        logLine(`Batch saved: +${accepted}/${batch.length} valid lines (tokens=${res.tokens}).`);
+        const batch = pending.slice(0, batchSize);
+        logLine(`[${selectedShard.id}] Sending batch of ${batch.length} lines via ${currentProvider}/${getActiveModel()}...`);
 
-        // Polite 1.2s pacing between batches to stay smoothly under free-tier RPM limits
-        await new Promise((r) => setTimeout(r, 1200));
-      } catch (err) {
-        const kind = err?.kind || "other";
-        const msg = err?.message || String(err);
+        try {
+          const res = await callProviderLLM(buildTranslationPrompt(batch));
+          consecutive429 = 0;
+          totalTokensUsed += res.tokens || 0;
 
-        if (kind === "rate_limit") {
-          consecutive429++;
-          if (consecutive429 >= 3) {
-            // 3 consecutive 429s strongly indicates daily quota exhausted -> clean PARTIAL stop!
+          const parsed = parseJsonArrayRobust(res.text);
+          const batchMap = new Map(batch.map((r) => [r.hash, r]));
+          let accepted = 0;
+
+          for (const item of parsed) {
+            const h = String(item?.h || item?.hash || "").trim().toLowerCase();
+            const he = String(item?.he || item?.hebrew || "").trim();
+            const orig = batchMap.get(h);
+            if (!orig) continue;
+            const qa = validateLineQA(orig.text, he);
+            if (qa.ok) {
+              translations.set(h, he);
+              accepted++;
+              linesTranslatedThisSession++;
+            }
+          }
+
+          const missingOrFailed = batch.filter((r) => !translations.has(r.hash));
+          if (missingOrFailed.length > 0 && missingOrFailed.length <= 15 && running && !paused) {
+            retryCount += missingOrFailed.length;
+            logLine(`[${selectedShard.id}] Auto-retrying ${missingOrFailed.length} missing/tag-mismatch line(s)...`);
+            try {
+              const retryRes = await callProviderLLM(buildTranslationPrompt(missingOrFailed));
+              totalTokensUsed += retryRes.tokens || 0;
+              const retryParsed = parseJsonArrayRobust(retryRes.text);
+              const rMap = new Map(missingOrFailed.map((r) => [r.hash, r]));
+              for (const item of retryParsed) {
+                const h = String(item?.h || item?.hash || "").trim().toLowerCase();
+                const he = String(item?.he || item?.hebrew || "").trim();
+                const orig = rMap.get(h);
+                if (orig && validateLineQA(orig.text, he).ok) {
+                  translations.set(h, he);
+                  accepted++;
+                  linesTranslatedThisSession++;
+                }
+              }
+            } catch (re) {
+              logLine(`Retry pass skipped: ${re.message || re}`);
+            }
+          }
+
+          saveLocalProgress();
+          updateRunMetrics();
+          renderPreviewRows();
+          logLine(`[${selectedShard.id}] Batch saved: +${accepted}/${batch.length} valid lines (tokens=${res.tokens}).`);
+
+          await new Promise((r) => setTimeout(r, 1200));
+        } catch (err) {
+          const kind = err?.kind || "other";
+          const msg = err?.message || String(err);
+
+          if (kind === "rate_limit") {
+            consecutive429++;
+            if (consecutive429 >= 3) {
+              quotaStopped = true;
+              running = false;
+              $("m-state").textContent = "מכסה נגמרה 🟠";
+              showBanner(
+                "quota-banner",
+                `⚠️ <strong>נעצר עקב מגבלת מכסת Tokens של ${currentProvider.toUpperCase()}!</strong><br>` +
+                  `השלמת היום <b>${completedShardsThisSession}</b> בלוקים מלאים + <strong>${translations.size}/${shardRows.length}</strong> שורות (<code>PARTIAL</code>) בבלוק <strong>${selectedShard.id}</strong>.<br>` +
+                  (DRIVE_RELAY_URL
+                    ? "☁️ מעלה אוטומטית את השורות החלקיות ל-Google Drive — אף שורה לא אבדה!"
+                    : "👇 שלח עכשיו את הקובץ החלקי בשלב 4 למטה — אף שורה לא אבדה, והמתנדב הבא ימשיך בדיוק מאיפה שעצרת!")
+              );
+              logLine(`QUOTA LIMIT REACHED (3x 429). Clean PARTIAL stop at ${selectedShard.id} (${translations.size}/${shardRows.length}).`);
+              if (DRIVE_RELAY_URL && translations.size > 0) {
+                await autoUploadToDrive(buildSubmissionPayload());
+              }
+              break;
+            }
+            const waitSec = consecutive429 === 1 ? 25 : 55;
+            retryCount++;
+            updateRunMetrics();
+            logLine(`Rate limit (429 #${consecutive429}): waiting ${waitSec}s before auto-resume...`);
+            const okWait = await sleepCountdown(waitSec, "ממתין ל-RPM");
+            if (!okWait) break;
+            $("m-state").textContent = `מתרגם ${selectedShard.id}...`;
+            continue;
+          }
+
+          if (kind === "quota_exhausted") {
             quotaStopped = true;
             running = false;
             $("m-state").textContent = "מכסה נגמרה 🟠";
             showBanner(
               "quota-banner",
-              `⚠️ <strong>נעצר עקב מגבלת מכסת Tokens של ${currentProvider.toUpperCase()}!</strong><br>` +
-                `הבלוק <strong>${selectedShard.id}</strong> נשמר כ-<code>PARTIAL</code>: <strong>${translations.size} מתוך ${shardRows.length} שורות</strong> כבר מוכנות.<br>` +
-                `👇 שלח עכשיו את הקובץ החלקי בשלב 4 למטה — אף שורה לא אבדה, והמתנדב הבא ימשיך בדיוק מאיפה שעצרת!`
+              `⚠️ <strong>נגמרה מכסת הטוקנים / הקרדיט של המפתח (${escapeHtml(msg)})!</strong><br>` +
+                `השלמת היום <b>${completedShardsThisSession}</b> בלוקים מלאים + <strong>${translations.size}/${shardRows.length}</strong> שורות (<code>PARTIAL</code>) בבלוק <strong>${selectedShard.id}</strong>.<br>` +
+                (DRIVE_RELAY_URL
+                  ? `☁️ מעלה אוטומטית ל-Google Drive — והמתנדב הבא יקבל רק את ${shardRows.length - translations.size} השורות שנותרו!`
+                  : `👇 הורד או שלח ל-GitHub בשלב 4 — השורות שלך יישמרו, והמתנדב הבא יקבל רק את ${shardRows.length - translations.size} השורות שנותרו!`)
             );
-            logLine(`QUOTA LIMIT REACHED (3x 429). Clean PARTIAL stop at ${translations.size}/${shardRows.length}.`);
+            logLine(`QUOTA EXHAUSTED: ${msg} — saved PARTIAL ${selectedShard.id} (${translations.size}/${shardRows.length}).`);
+            if (DRIVE_RELAY_URL && translations.size > 0) {
+              await autoUploadToDrive(buildSubmissionPayload());
+            }
             break;
           }
-          const waitSec = consecutive429 === 1 ? 25 : 55;
+
+          if (kind === "auth") {
+            running = false;
+            $("m-state").textContent = "שגיאת מפתח ❌";
+            showBanner("err-banner", `❌ <strong>שגיאת מפתח API:</strong> ${escapeHtml(msg)}`);
+            logLine(`AUTH ERROR: ${msg}`);
+            break;
+          }
+
           retryCount++;
-          updateRunMetrics();
-          logLine(`Rate limit (429 #${consecutive429}): waiting ${waitSec}s before auto-resume...`);
-          const okWait = await sleepCountdown(waitSec, "ממתין ל-RPM");
+          logLine(`Transient error (${msg}); retrying in 6s...`);
+          const okWait = await sleepCountdown(6, "ניסיון חוזר");
           if (!okWait) break;
-          $("m-state").textContent = "מתרגם...";
-          continue;
         }
-
-        if (kind === "quota_exhausted") {
-          quotaStopped = true;
-          running = false;
-          $("m-state").textContent = "מכסה נגמרה 🟠";
-          showBanner(
-            "quota-banner",
-            `⚠️ <strong>נגמרה מכסת הטוקנים / הקרדיט של המפתח (${escapeHtml(msg)})!</strong><br>` +
-              `הבלוק <strong>${selectedShard.id}</strong> מסומן כ-<code>PARTIAL</code> עם <strong>${translations.size} מתוך ${shardRows.length} שורות</strong>.<br>` +
-              `👇 הורד או שלח ל-GitHub בשלב 4 — השורות שלך יישמרו ויקדמו את הפרויקט, והמתנדב הבא יקבל רק את ${shardRows.length - translations.size} השורות שנותרו!`
-          );
-          logLine(`QUOTA EXHAUSTED: ${msg} — saved PARTIAL ${translations.size}/${shardRows.length}.`);
-          break;
-        }
-
-        if (kind === "auth") {
-          running = false;
-          $("m-state").textContent = "שגיאת מפתח ❌";
-          showBanner("err-banner", `❌ <strong>שגיאת מפתח API:</strong> ${escapeHtml(msg)}`);
-          logLine(`AUTH ERROR: ${msg}`);
-          break;
-        }
-
-        // Transient parse/network error: wait 6s and retry up to 3 times
-        retryCount++;
-        logLine(`Transient error (${msg}); retrying in 6s...`);
-        const okWait = await sleepCountdown(6, "ניסיון חוזר");
-        if (!okWait) break;
       }
+
+      if (shardFinishedCleanly && running && !paused && $("chk-auto-next").checked) {
+        logLine(`Marathon Mode: advancing automatically to next free shard (done so far: ${completedShardsThisSession})...`);
+        const nextSh = await pickNextFreeShard();
+        if (!nextSh) {
+          running = false;
+          $("m-state").textContent = "הכול הושלם 🎉";
+          showBanner(
+            "done-banner",
+            `🎉 <strong>מדהים! הושלמו ${completedShardsThisSession} בלוקים ואין יותר בלוקים פנויים!</strong> תודה ענקית!`
+          );
+          break;
+        }
+        await selectShardById(nextSh.id);
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+
+      if (shardFinishedCleanly) {
+        running = false;
+        $("m-state").textContent = "הושלם ✅";
+        showBanner(
+          "done-banner",
+          `🎉 <strong>כל הכבוד! בלוק ${selectedShard.id} הושלם ב-100% (${translations.size}/${shardRows.length} שורות)!</strong><br>` +
+            (DRIVE_RELAY_URL
+              ? "☁️ התוצאה הועלתה אוטומטית ל-Google Drive!"
+              : "עבור עכשיו לשלב 4 למטה להורדה או העלאה ישירה ל-GitHub.")
+        );
+      }
+      break;
     }
 
     if (paused && !quotaStopped) {
       $("m-state").textContent = "מושהה ⏸";
-      logLine(`Paused cleanly at ${translations.size}/${shardRows.length} lines.`);
+      logLine(`Paused cleanly at ${selectedShard?.id} (${translations.size}/${shardRows.length} lines).`);
     }
     $("btn-start").disabled = false;
     $("btn-pause").disabled = true;
@@ -906,6 +1100,11 @@
       updateRunMetrics();
       renderPreviewRows();
       logLine(`Cleared local progress for ${selectedShard.id}.`);
+    });
+
+    $("btn-upload-drive")?.addEventListener("click", async () => {
+      const p = buildSubmissionPayload();
+      if (p) await autoUploadToDrive(p);
     });
 
     $("btn-download").addEventListener("click", () => {
