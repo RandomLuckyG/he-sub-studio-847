@@ -978,7 +978,7 @@
     sb.innerHTML = `📌 בלוק פעיל: <strong>${sh.id}</strong> (קוד: <code>${sh.code}</code>) — <strong>${shardRows.length}</strong> שורות להשלמה (שמירה מקומית: <span id="banner-local-cnt">${translations.size}</span> שורות)${partialNote}${claimNote}`;
     sb.classList.add("show");
 
-    lastUploadedCount = 0;
+    lastUploadedCount = translations.size; // Only auto-save NEW lines translated in this session (never re-upload stale localStorage on tab close!)
     lastBlockQA = null;
     $("btn-start").disabled = running || shardRows.length === 0;
     const clearBtn = $("btn-clear-local");
