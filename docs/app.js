@@ -11,7 +11,7 @@
 (() => {
   "use strict";
 
-  const CLAIM_EXPIRY_MS = 2 * 60 * 60 * 1000; // 2 hours
+  const CLAIM_EXPIRY_MS = 20 * 60 * 1000; // 20 minutes (fast auto-unlock if someone drops offline)
   const TOKEN_RE = /~[^~]{1,64}~|<\/?b>/g;
   const HEBREW_RE = /[\u0590-\u05FF]/;
   // Live Google Apps Script Web App URL for 100% Automatic Upload to Google Drive + Live Anti-Collision Locks
@@ -645,8 +645,11 @@
         if (r.ok) {
           const data = await r.json();
           if (data && data.ok) {
+            const nowMs = Date.now();
             for (const [sid, info] of Object.entries(data.claims || {})) {
-              activeClaims.set(sid, { user: info.user || "מתנדב", url: "", createdAt: info.ts || Date.now() });
+              const ts = info.ts || nowMs;
+              if (nowMs - ts > CLAIM_EXPIRY_MS) continue; // Auto-expire stale locks after 20 minutes
+              activeClaims.set(sid, { user: info.user || "מתנדב", url: "", createdAt: ts });
             }
             for (const [sid, info] of Object.entries(data.submitted || {})) {
               relaySubmitted.set(sid, info);
@@ -736,7 +739,7 @@
       });
       const data = await resp.json();
       if (data && data.ok) {
-        logLine(`Locked ${sid} automatically on Drive Relay for 2h (${user}).`);
+        logLine(`Locked ${sid} automatically on Drive Relay for 20m (${user}).`);
         return true;
       }
       if (data && data.error === "already_claimed") {
@@ -747,6 +750,13 @@
       logLine(`Relay claim skipped: ${e.message || e}`);
     }
     return true;
+  }
+
+  function isOwnClaim(sid) {
+    const claim = activeClaims.get(sid);
+    if (!claim) return false;
+    const me = ($("contributor-name")?.value.trim() || "מתנדב").toLowerCase();
+    return String(claim.user || "").trim().toLowerCase() === me;
   }
 
   // ---- Render Dashboard, Leaderboard & Shard Grid ----
@@ -942,7 +952,9 @@
     const claim = activeClaims.get(sh.id);
     const claimLink = claim?.url ? ` (<a href="${claim.url}" target="_blank">לצפייה</a>)` : "";
     const claimNote = claim
-      ? `<br>⚠️ <strong>שים לב:</strong> בלוק זה פעיל כרגע אצל <b>${escapeHtml(claim.user)}</b>${claimLink} — בהפעלה האתר ידלג אוטומטית לבלוק פנוי.`
+      ? isOwnClaim(sh.id)
+        ? `<br>🔄 <strong>ממשיך את הבלוק הפתוח שלך</strong> (נעול כרגע על שמך: <b>${escapeHtml(claim.user)}</b>).`
+        : `<br>⚠️ <strong>שים לב:</strong> בלוק זה פעיל כרגע אצל <b>${escapeHtml(claim.user)}</b>${claimLink} — בהפעלה האתר ידלג אוטומטית לבלוק פנוי.`
       : "";
     const partialNote =
       sh.status === "partial"
@@ -1041,7 +1053,11 @@
     renderDashboard();
     renderShardGrid();
     const pick =
+      // 1st priority: resume this volunteer's own active locked shard (so reload never strands their block!)
+      manifest.shards.find((s) => !skippedInSession.has(s.id) && effectiveShardStatus(s) === "claimed" && isOwnClaim(s.id)) ||
+      // 2nd priority: finish open PARTIAL shards cleanly
       manifest.shards.find((s) => !skippedInSession.has(s.id) && effectiveShardStatus(s) === "partial") ||
+      // 3rd priority: next free TODO shard
       manifest.shards.find((s) => !skippedInSession.has(s.id) && effectiveShardStatus(s) === "todo");
     return pick || null;
   }

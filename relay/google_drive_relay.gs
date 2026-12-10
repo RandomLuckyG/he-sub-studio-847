@@ -17,7 +17,7 @@
  */
 
 const DRIVE_FOLDER_NAME = "GTA6_Hebrew_Submissions";
-const CLAIM_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
+const CLAIM_TTL_MS = 20 * 60 * 1000;     // 20 minutes (fast auto-unlock)
 const MAX_UPLOAD_BYTES = 512 * 1024;     // 512 KB anti-spam cap
 
 function getOrCreateFolder_() {
@@ -98,6 +98,15 @@ function doPost(e) {
       st.claims[shard] = { user: user, ts: Date.now() };
       saveState_(st);
       return jsonOut_({ ok: true, shard: shard, claimed_by: user });
+    }
+
+    // ---- Action 1b: Explicitly release own lock ----
+    if (action === "release") {
+      if (st.claims[shard] && String(st.claims[shard].user || "").toLowerCase() === user.toLowerCase()) {
+        delete st.claims[shard];
+        saveState_(st);
+      }
+      return jsonOut_({ ok: true, shard: shard, released: true });
     }
 
     // ---- Action 2: Submit COMPLETE or PARTIAL TSV directly into Google Drive ----
