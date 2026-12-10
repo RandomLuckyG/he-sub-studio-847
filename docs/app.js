@@ -1279,7 +1279,7 @@
         $("m-state").textContent = "בלוק תפוס";
         break;
       }
-      let effectiveConcurrency = Math.max(1, Math.min(5, parseInt($("concurrency-select")?.value || "2", 10) || 2));
+      let effectiveConcurrency = Math.max(1, Math.min(30, parseInt($("concurrency-select")?.value || "2", 10) || 2));
       const inFlightHashes = new Set();
       let pauseUntilMs = 0;
       let shardFinishedCleanly = false;
@@ -1295,9 +1295,9 @@
       }
 
       async function runWorker(workerId) {
-        // Stagger parallel workers slightly (450ms apart) to avoid burst-rate rejections
+        // Light stagger (120ms apart) so up to 30 parallel workers launch smoothly without burst spikes
         if (workerId > 1) {
-          await new Promise((r) => setTimeout(r, (workerId - 1) * 450));
+          await new Promise((r) => setTimeout(r, (workerId - 1) * 120));
         }
         const tag = effectiveConcurrency > 1 ? `[${selectedShard.id}][W${workerId}]` : `[${selectedShard.id}]`;
 
@@ -1425,9 +1425,12 @@
             const msg = err?.message || String(err);
 
             if (kind === "rate_limit") {
-              // Adaptive safety: step down concurrency automatically if hitting 429 RPM!
+              // Adaptive safety: smoothly reduce concurrency if hitting 429 RPM!
               if (effectiveConcurrency > 1) {
-                effectiveConcurrency = Math.max(1, effectiveConcurrency - 1);
+                effectiveConcurrency =
+                  effectiveConcurrency > 5
+                    ? Math.max(1, Math.floor(effectiveConcurrency * 0.7))
+                    : effectiveConcurrency - 1;
                 logLine(`${tag} 429 Rate Limit — stepping down parallel workers to ${effectiveConcurrency}x automatically!`);
                 pauseUntilMs = Math.max(pauseUntilMs, Date.now() + 8000);
                 retryCount++;
@@ -1747,7 +1750,7 @@
     const concSel = $("concurrency-select");
     if (concSel) {
       const savedConc = localStorage.getItem("g6he_concurrency");
-      if (savedConc && ["1", "2", "3", "4", "5"].includes(savedConc)) concSel.value = savedConc;
+      if (savedConc && [...concSel.options].some((o) => o.value === savedConc)) concSel.value = savedConc;
       concSel.addEventListener("change", () => {
         localStorage.setItem("g6he_concurrency", concSel.value);
       });
