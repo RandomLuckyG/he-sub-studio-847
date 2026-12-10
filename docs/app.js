@@ -29,7 +29,6 @@
         { id: "gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite (⚡ חינמי מהיר ואיכותי)", score: 900, tier: "free" },
         { id: "gemini-3.1-flash-lite", name: "gemini-3.1-flash-lite (⚡ חינמי מהיר)", score: 860, tier: "free" },
         { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (Gemini 4 — איטי יותר / חושב)", score: 680, tier: "paid" },
-        { id: "gemini-4-argon", name: "gemini-4-argon (Pro כבד — ידני בלבד)", score: 650, tier: "paid" },
       ],
     },
     openai: {
@@ -471,7 +470,14 @@
       lower.includes("limit: 0") ||
       lower.includes("quota exceeded for quota metric");
 
-    if (status === 402 || isDailyQuota) {
+    const isUnavailableModel =
+      status === 404 ||
+      lower.includes("no longer available") ||
+      lower.includes("not found") ||
+      lower.includes("does not exist") ||
+      lower.includes("deprecated");
+
+    if (status === 402 || isDailyQuota || isUnavailableModel) {
       return { kind: "quota_exhausted", message: errMsg };
     }
     if (
@@ -1363,11 +1369,11 @@
           }
 
           if (kind === "quota_exhausted") {
-            // Smart fallback: if a higher-tier model hit daily/zero quota, mark it exhausted & step down cleanly!
+            // Smart fallback: if a model hit daily/zero quota or 404 deprecated, disqualify it & step down cleanly!
             const curM = getActiveModel();
             quotaExhaustedModels.add(curM);
             const fallback = pickNextHealthyModel(curM);
-            if (fallback && quotaExhaustedModels.size <= 6) {
+            if (fallback) {
               consecutive503 = 0;
               $("model-select").value = fallback.id;
               localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
