@@ -22,11 +22,14 @@
       label: 'מפתח Gemini API (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">הוצא מפתח ב-15 שניות</a>)',
       placeholder: "AIzaSy... / AQ...",
       models: [
-        { id: "gemini-3.8-flash", name: "gemini-3.8-flash (🏆 הכי איכותי ומהיר!)", score: 1000, tier: "best" },
-        { id: "gemini-3.7-flash", name: "gemini-3.7-flash (⭐ איכות גבוהה + מהיר)", score: 985, tier: "best" },
-        { id: "gemini-3.6-flash", name: "gemini-3.6-flash (⭐ איכות גבוהה + מהיר מאוד)", score: 975, tier: "best" },
-        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (⭐ איכות גבוהה + מהיר)", score: 950, tier: "best" },
-        { id: "gemini-3-flash-preview", name: "gemini-3-flash-preview (⭐ איכות גבוהה — גיבוי)", score: 910, tier: "best" },
+        { id: "gemini-4-neon", name: "gemini-4-neon (🏆 Gemini 4 Neon — Pro בתשלום, איכות עלית!)", score: 1030, tier: "paid" },
+        { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (🏆 Gemini 4 Hydrogen — חינמי/Pro, מהיר ואיכותי!)", score: 1015, tier: "best" },
+        { id: "gemini-3.8-flash", name: "gemini-3.8-flash (⭐ Flash 3.8 — מהיר + איכות גבוהה)", score: 1000, tier: "best" },
+        { id: "gemini-3.7-flash", name: "gemini-3.7-flash (⭐ Flash 3.7 — מהיר + איכות גבוהה)", score: 985, tier: "best" },
+        { id: "gemini-3.6-flash", name: "gemini-3.6-flash (⭐ Flash 3.6 — מהיר מאוד + איכות גבוהה)", score: 975, tier: "best" },
+        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (⭐ Flash 3.5 — מהיר + איכות גבוהה)", score: 950, tier: "best" },
+        { id: "gemini-3-flash-preview", name: "gemini-3-flash-preview (⭐ Flash 3 — איכות גבוהה, גיבוי)", score: 910, tier: "best" },
+        { id: "gemini-4-carbon", name: "gemini-4-carbon (🏆 Gemini 4 Carbon — Pro בתשלום, מקסימום איכות)", score: 890, tier: "paid" },
       ],
     },
     openai: {
@@ -219,10 +222,12 @@
       const isFlash = s.includes("flash") && !isLite;
       const isHydrogen = s.includes("hydrogen");
       const isHeavy = s.includes("carbon") || s.includes("neon") || s.includes("argon") || s.includes("pro") || s.includes("ultra");
-      if (isFlash) { score = 880 + ver * 25; tier = "best"; }
+      if (s.includes("neon")) { score = 1030; tier = "paid"; }
+      else if (isHydrogen) { score = 1015; tier = "best"; }
+      else if (isFlash) { score = 880 + ver * 25; tier = "best"; }
+      else if (s.includes("carbon")) { score = 890; tier = "paid"; }
       else if (isLite) { score = 800 + ver * 20; tier = "free"; }
-      else if (isHydrogen) { score = 680; tier = "paid"; } // Gemini 4 thinks longer -> keep below fast Flash
-      else if (isHeavy) { score = 620 + ver * 15; tier = "paid"; } // slow overthinkers ranked below fast workhorses
+      else if (isHeavy) { score = 820 + ver * 15; tier = "paid"; }
       else { score = 700 + ver * 15; tier = "best"; }
       if (s.includes("preview") || s.includes("exp")) score -= 18;
       if (/-\d{3,}$/.test(s)) score -= 15;
@@ -256,7 +261,7 @@
       );
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) throw classifyApiError(resp.status, data?.error?.message || `HTTP ${resp.status}`);
-      const skipRe = /lite|embedding|image|veo|tts|audio|live|aqa|bison|gecko|robotics|computer-use|banana|decision|deep-research|transcribe|omni|customtools|argon|carbon|neon|hydrogen|-latest$|2\.5-|2\.0-|1\.5-|1\.0-/i;
+      const skipRe = /lite|embedding|image|veo|tts|audio|live|aqa|bison|gecko|robotics|computer-use|banana|decision|deep-research|transcribe|omni|customtools|argon|-latest$|2\.5-|2\.0-|1\.5-|1\.0-/i;
       ids = (data.models || [])
         .filter(
           (m) =>
@@ -360,10 +365,10 @@
       liveList = (PROVIDERS[currentProvider]?.models || []).slice();
     }
 
-    // Build top-down fast+quality probe queue (max 6 candidates so probing stays super fast!)
+    // Build top-down fast+quality probe queue (up to 8 candidates so Free keys smoothly skip Paid Neon/Carbon -> Hydrogen -> Flash!)
     overloadedModels.clear();
     quotaExhaustedModels.clear();
-    const candidates = liveList.slice(0, 6);
+    const candidates = liveList.slice(0, 8);
     let hitPaidLimit = false;
     let lastErr = "אין מודל פעיל זמין";
 
@@ -528,10 +533,10 @@
           },
         };
       }
-      // Keep latency blazing fast (no wasted overthinking on single subtitle lines!)
+      // Keep latency blazing fast (no wasted HIGH/XHIGH overthinking on single subtitle lines!)
       if (/gemini-3\.(?:5|1)-flash/i.test(model)) {
         genCfg.thinkingConfig = { thinkingLevel: "MINIMAL" };
-      } else if (/gemini-3\.[6-9]-flash|gemini-3-flash/i.test(model)) {
+      } else if (/gemini-3\.[6-9]-flash|gemini-3-flash|gemini-4-/i.test(model)) {
         genCfg.thinkingConfig = { thinkingLevel: "LOW" };
       }
       const resp = await wrapFetch(url, {
