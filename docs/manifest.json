@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-10T12:14:58Z",
+  "updated_at": "2026-12-10T12:27:33Z",
   "repo": "RandomLuckyG/he-sub-studio-847",
   "active_priority": 1,
   "priorities": [
@@ -10,9 +10,9 @@
       "title": "עדיפות 1 — כתוביות עלילה ראשית (Story Gameplay)",
       "active": true,
       "total_game_lines": 247988,
-      "done_game_lines": 34635,
+      "done_game_lines": 38090,
       "community_total_unique": 173957,
-      "community_done_unique": 500
+      "community_done_unique": 3457
     },
     {
       "id": 2,
@@ -34,7 +34,7 @@
   "leaderboard": [
     {
       "name": "RandomLuckyG",
-      "lines": 500
+      "lines": 3457
     }
   ],
   "shards": [
@@ -5442,10 +5442,12 @@
         "0430"
       ],
       "total": 500,
-      "done": 0,
-      "remaining": 500,
-      "status": "todo",
-      "contributors": []
+      "done": 500,
+      "remaining": 0,
+      "status": "done",
+      "contributors": [
+        "RandomLuckyG"
+      ]
     },
     {
       "id": "S344",
@@ -5459,10 +5461,12 @@
         "0288"
       ],
       "total": 500,
-      "done": 0,
-      "remaining": 500,
-      "status": "todo",
-      "contributors": []
+      "done": 500,
+      "remaining": 0,
+      "status": "done",
+      "contributors": [
+        "RandomLuckyG"
+      ]
     },
     {
       "id": "S345",
@@ -5476,10 +5480,12 @@
         "0255"
       ],
       "total": 500,
-      "done": 0,
-      "remaining": 500,
-      "status": "todo",
-      "contributors": []
+      "done": 500,
+      "remaining": 0,
+      "status": "done",
+      "contributors": [
+        "RandomLuckyG"
+      ]
     },
     {
       "id": "S346",
@@ -5493,10 +5499,12 @@
         "0182"
       ],
       "total": 500,
-      "done": 0,
-      "remaining": 500,
-      "status": "todo",
-      "contributors": []
+      "done": 500,
+      "remaining": 0,
+      "status": "done",
+      "contributors": [
+        "RandomLuckyG"
+      ]
     },
     {
       "id": "S347",
@@ -5510,10 +5518,12 @@
         "0047"
       ],
       "total": 500,
-      "done": 0,
-      "remaining": 500,
-      "status": "todo",
-      "contributors": []
+      "done": 500,
+      "remaining": 0,
+      "status": "done",
+      "contributors": [
+        "RandomLuckyG"
+      ]
     },
     {
       "id": "S348",
@@ -5527,10 +5537,12 @@
         "0003"
       ],
       "total": 457,
-      "done": 0,
-      "remaining": 457,
-      "status": "todo",
-      "contributors": []
+      "done": 457,
+      "remaining": 0,
+      "status": "done",
+      "contributors": [
+        "RandomLuckyG"
+      ]
     }
   ]
 }
