@@ -22,36 +22,34 @@
       label: 'מפתח Gemini API (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">הוצא מפתח חינמי ב-15 שניות</a>)',
       placeholder: "AIzaSy...",
       models: [
-        { id: "gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite (מומלץ — חינמי ומהיר!)" },
-        { id: "gemini-3.8-flash", name: "gemini-3.8-flash (חינמי / איכות גבוהה)" },
-        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (מאוזן ומהיר)" },
-        { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (Gemini 4 — איכות גבוהה)" },
-        { id: "gemini-4-argon", name: "gemini-4-argon (Pro בתשלום — Flagship)" },
-        { id: "gemini-4-carbon", name: "gemini-4-carbon (Pro בתשלום — Ultra)" },
-        { id: "gemini-3.1-pro-preview", name: "gemini-3.1-pro-preview (Pro בתשלום)" },
+        { id: "gemini-3.8-flash", name: "gemini-3.8-flash (⭐ מהיר + איכות הכי גבוהה!)", score: 1000, tier: "best" },
+        { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (🏆 Gemini 4 — מהיר ואיכותי)", score: 970, tier: "paid" },
+        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (⭐ מהיר + איכות גבוהה)", score: 920, tier: "best" },
+        { id: "gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite (⚡ חינמי מהיר ואיכותי)", score: 850, tier: "free" },
+        { id: "gemini-4-argon", name: "gemini-4-argon (Pro כבד יותר — איכות פרימיום)", score: 740, tier: "paid" },
+        { id: "gemini-3.1-pro-preview", name: "gemini-3.1-pro-preview (Pro כבד יותר)", score: 700, tier: "paid" },
       ],
     },
     openai: {
       label: 'מפתח OpenAI API (<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>)',
       placeholder: "sk-...",
       models: [
-        { id: "gpt-6-luna", name: "gpt-6-luna (מומלץ — מהיר וחסכוני)" },
-        { id: "gpt-6.1-terra", name: "gpt-6.1-terra (מהיר ואיכותי לעברית)" },
-        { id: "gpt-6.2-sol", name: "gpt-6.2-sol (Pro בתשלום — מאוזן וחזק)" },
-        { id: "gpt-6.2-astra", name: "gpt-6.2-astra (Pro בתשלום — Flagship)" },
-        { id: "gpt-5.4", name: "gpt-5.4 (Pro בתשלום — גיבוי)" },
-        { id: "gpt-5-mini", name: "gpt-5-mini (חסכוני — גיבוי)" },
+        { id: "gpt-6.2-sol", name: "gpt-6.2-sol (🏆 Pro מהיר + איכות גבוהה)", score: 1000, tier: "paid" },
+        { id: "gpt-6.1-terra", name: "gpt-6.1-terra (⭐ מהיר מאוד + טבעי לעברית)", score: 960, tier: "paid" },
+        { id: "gpt-6-luna", name: "gpt-6-luna (⚡ הכי מהיר וחסכוני)", score: 880, tier: "paid" },
+        { id: "gpt-5.4", name: "gpt-5.4 (⭐ איכות גבוהה — גיבוי)", score: 840, tier: "paid" },
+        { id: "gpt-5-mini", name: "gpt-5-mini (⚡ חסכוני — גיבוי)", score: 780, tier: "paid" },
+        { id: "gpt-6.2-astra", name: "gpt-6.2-astra (כבד / חושב ארוך — ידני בלבד)", score: 650, tier: "paid" },
       ],
     },
     claude: {
       label: 'מפתח Anthropic Claude API (<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>)',
       placeholder: "sk-ant-...",
       models: [
-        { id: "claude-haiku-5-5", name: "claude-haiku-5-5 (מומלץ — מהיר וחסכוני)" },
-        { id: "claude-sonnet-5-5", name: "claude-sonnet-5-5 (Pro בתשלום — איכות עלית לעברית)" },
-        { id: "claude-opus-5-5", name: "claude-opus-5-5 (Pro בתשלום — Flagship)" },
-        { id: "claude-fable-5-2", name: "claude-fable-5-2 (Pro בתשלום — Ultra)" },
-        { id: "claude-sonnet-4-5", name: "claude-sonnet-4-5 (גיבוי)" },
+        { id: "claude-sonnet-5-5", name: "claude-sonnet-5-5 (🏆 Pro מהיר + איכות עלית לעברית!)", score: 1000, tier: "paid" },
+        { id: "claude-haiku-5-5", name: "claude-haiku-5-5 (⚡ מהיר מאוד וחסכוני)", score: 910, tier: "paid" },
+        { id: "claude-sonnet-4-5", name: "claude-sonnet-4-5 (⭐ איכות עלית — גיבוי)", score: 860, tier: "paid" },
+        { id: "claude-opus-5-5", name: "claude-opus-5-5 (כבד / יקר יותר — ידני בלבד)", score: 700, tier: "paid" },
       ],
     },
     custom: {
@@ -61,6 +59,10 @@
     },
   };
   const liveDiscoveredModels = { gemini: null, openai: null, claude: null };
+  let lastProbedKeySig = "";
+  let userManualModelOverride = false;
+  let detectedTierText = "אוטומטי (איכות + מהירות)";
+  let detectedTierKind = "";
 
   // Global app state
   let manifest = null;
@@ -178,16 +180,73 @@
       $("custom-url").value =
         localStorage.getItem("g6he_custom_url") || "https://openrouter.ai/api/v1/chat/completions";
       $("custom-model").value =
-        localStorage.getItem("g6he_custom_model") || "google/gemini-3.5-flash-lite";
+        localStorage.getItem("g6he_custom_model") || "google/gemini-3.8-flash";
     }
-    const fetchBtn = $("btn-fetch-models");
-    if (fetchBtn) fetchBtn.classList.toggle("hidden", isCustom);
+    userManualModelOverride = false;
+    updateActiveModelBar();
+  }
+
+  function updateActiveModelBar() {
+    const lbl = $("active-model-label");
+    const pill = $("active-tier-pill");
+    if (!lbl || !pill) return;
+    const m = getActiveModel();
+    const key = getApiKey();
+    if (!key) {
+      lbl.textContent = "יזוהה אוטומטית מהמפתח שלך";
+      pill.textContent = "אוטומטי (מהיר + איכותי)";
+      pill.className = "tier-pill";
+      return;
+    }
+    lbl.textContent = `${currentProvider} / ${m || "auto"}`;
+    pill.textContent = detectedTierText;
+    pill.className = `tier-pill ${detectedTierKind}`.trim();
+  }
+
+  // ---- Dynamic Speed + Quality Scorer (prioritizes fast high-quality models, avoids slow overthinkers!) ----
+  function scoreModelForSubtitles(prov, id) {
+    const curated = (PROVIDERS[prov]?.models || []).find((m) => m.id === id);
+    if (curated) return { score: curated.score, tier: curated.tier || "best", name: curated.name };
+
+    const s = id.toLowerCase();
+    let score = 500;
+    let tier = "free";
+    if (prov === "gemini") {
+      const vm = s.match(/gemini-(\d+)(?:\.(\d+))?/);
+      const ver = vm ? parseFloat(`${vm[1]}.${vm[2] || 0}`) : 3.0;
+      const isLite = s.includes("flash-lite") || s.includes("lite");
+      const isFlash = s.includes("flash") && !isLite;
+      const isHydrogen = s.includes("hydrogen");
+      const isHeavy = s.includes("carbon") || s.includes("neon") || s.includes("argon") || s.includes("pro") || s.includes("ultra");
+      if (isFlash) { score = 880 + ver * 25; tier = "best"; }
+      else if (isHydrogen) { score = 890 + ver * 20; tier = "paid"; }
+      else if (isLite) { score = 780 + ver * 20; tier = "free"; }
+      else if (isHeavy) { score = 620 + ver * 20; tier = "paid"; } // slow overthinkers ranked below fast workhorses
+      else { score = 700 + ver * 15; tier = "best"; }
+      if (s.includes("preview") || s.includes("exp")) score -= 18;
+      if (/-\d{3,}$/.test(s)) score -= 15;
+    } else if (prov === "openai") {
+      const isHeavy = s.includes("astra") || /^o[1-9]/.test(s) || s.includes("pro");
+      if (s.includes("sol")) { score = 960; tier = "paid"; }
+      else if (s.includes("terra")) { score = 940; tier = "paid"; }
+      else if (s.includes("luna")) { score = 870; tier = "paid"; }
+      else if (s.includes("gpt-5") && !s.includes("nano") && !s.includes("mini")) { score = 830; tier = "paid"; }
+      else if (s.includes("mini")) { score = 770; tier = "paid"; }
+      else if (isHeavy) { score = 640; tier = "paid"; }
+      else { score = 720; tier = "paid"; }
+      if (/-\d{4}-\d{2}-\d{2}/.test(s)) score -= 25;
+    } else if (prov === "claude") {
+      if (s.includes("sonnet")) { score = 960; tier = "paid"; }
+      else if (s.includes("haiku")) { score = 900; tier = "paid"; }
+      else if (s.includes("opus") || s.includes("fable")) { score = 690; tier = "paid"; }
+      else { score = 750; tier = "paid"; }
+      if (/-\d{8}$/.test(s)) score -= 20;
+    }
+    return { score, tier, name: `${id} (זוהה מהמפתח שלך)` };
   }
 
   // ---- Live Model Discovery directly from Provider /models API ----
   async function fetchLiveModelsForProvider(prov, key) {
-    const curated = PROVIDERS[prov]?.models || [];
-    const curatedMap = new Map(curated.map((m) => [m.id, m.name]));
     let ids = [];
 
     if (prov === "gemini") {
@@ -195,8 +254,8 @@
         `https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key=${encodeURIComponent(key)}`
       );
       const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-      const skipRe = /embedding|imagen|veo|tts|audio|live|aqa|bison|gecko|robotics|computer-use|banana|decision|deep-research|2\.0-|1\.5-|1\.0-/i;
+      if (!resp.ok) throw classifyApiError(resp.status, data?.error?.message || `HTTP ${resp.status}`);
+      const skipRe = /embedding|imagen|veo|tts|audio|live|aqa|bison|gecko|robotics|computer-use|banana|decision|deep-research|2\.5-|2\.0-|1\.5-|1\.0-/i;
       ids = (data.models || [])
         .filter(
           (m) =>
@@ -211,11 +270,11 @@
         headers: { Authorization: `Bearer ${key}` },
       });
       const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
-      const skipRe = /audio|realtime|transcribe|tts|whisper|dall-e|embedding|moderation|search|image|sora|codex-mini-latest|instruct|babbage|davinci|gpt-3\.5/i;
+      if (!resp.ok) throw classifyApiError(resp.status, data?.error?.message || `HTTP ${resp.status}`);
+      const skipRe = /audio|realtime|transcribe|tts|whisper|dall-e|embedding|moderation|search|image|sora|codex|instruct|babbage|davinci|gpt-3\.5|-law|-healthcare|-cyber|-rosalind/i;
       ids = (data.data || [])
         .map((m) => m.id)
-        .filter((id) => /^(gpt-|o[1-9]|chatgpt-)/i.test(id) && !skipRe.test(id));
+        .filter((id) => /^(gpt-|chatgpt-)/i.test(id) && !skipRe.test(id));
     } else if (prov === "claude") {
       const resp = await fetch("https://api.anthropic.com/v1/models?limit=50", {
         headers: {
@@ -225,40 +284,128 @@
         },
       });
       const data = await resp.json().catch(() => ({}));
-      if (!resp.ok) throw new Error(data?.error?.message || `HTTP ${resp.status}`);
+      if (!resp.ok) throw classifyApiError(resp.status, data?.error?.message || `HTTP ${resp.status}`);
       ids = (data.data || []).map((m) => m.id).filter((id) => /^claude-/i.test(id));
     } else {
       return [];
     }
 
     const uniqueIds = [...new Set(ids)];
-    // Sort: curated priority order first (newest/recommended on top), then remaining live models descending
-    const curatedOrder = new Map(curated.map((m, idx) => [m.id, idx]));
-    uniqueIds.sort((a, b) => {
-      const ia = curatedOrder.has(a) ? curatedOrder.get(a) : 999;
-      const ib = curatedOrder.has(b) ? curatedOrder.get(b) : 999;
-      if (ia !== ib) return ia - ib;
-      return b.localeCompare(a);
-    });
+    const scored = uniqueIds
+      .map((id) => ({ id, ...scoreModelForSubtitles(prov, id) }))
+      .sort((a, b) => b.score - a.score || b.id.localeCompare(a.id));
 
-    const merged = uniqueIds.map((id) => ({
-      id,
-      name: curatedMap.get(id) || `${id} (זוהה מהמפתח שלך)`,
-    }));
-
-    if (merged.length > 0) {
-      liveDiscoveredModels[prov] = merged;
+    if (scored.length > 0) {
+      liveDiscoveredModels[prov] = scored;
       if (currentProvider === prov) {
-        const prev = $("model-select").value;
         const sel = $("model-select");
-        sel.innerHTML = merged
+        sel.innerHTML = scored
           .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`)
           .join("");
-        sel.value = merged.some((m) => m.id === prev) ? prev : merged[0].id;
+        sel.value = scored[0].id;
         localStorage.setItem(`g6he_model_${prov}`, sel.value);
       }
     }
-    return merged;
+    return scored;
+  }
+
+  // ---- Smart Auto-Probe: Picks the BEST FAST + HIGH-QUALITY model unlocked on this exact key (Paid or Free!) ----
+  async function autoSelectBestModel(statusEl) {
+    const key = getApiKey();
+    const setStatus = (color, txt) => {
+      if (statusEl) {
+        statusEl.style.color = color;
+        statusEl.textContent = txt;
+      }
+    };
+    if (!key) {
+      setStatus("var(--red)", "❌ קודם הדבק מפתח API");
+      return { ok: false, error: "לא הוזן מפתח API" };
+    }
+
+    const testPrompt = 'Return ONLY this exact JSON array: [{"h":"00000001","he":"שלום"}]';
+    if (currentProvider === "custom") {
+      setStatus("var(--cyan)", `בודק חיבור אל ${getActiveModel()}...`);
+      try {
+        const res = await callProviderLLM(testPrompt);
+        const arr = parseJsonArrayRobust(res.text);
+        if (!arr || arr.length < 1) throw new Error("Unexpected response");
+        lastProbedKeySig = `${currentProvider}:${key}:${getActiveModel()}`;
+        detectedTierText = "מחובר (Custom)";
+        detectedTierKind = "free";
+        updateActiveModelBar();
+        setStatus("var(--teal)", `✅ המפתח תקין ופעיל! (${getActiveModel()})`);
+        return { ok: true, model: getActiveModel() };
+      } catch (e) {
+        setStatus("var(--red)", `❌ נכשל: ${e.message || e}`);
+        return { ok: false, error: e.message || String(e) };
+      }
+    }
+
+    setStatus("var(--cyan)", "טוען מודלים זמינים מהמפתח שלך...");
+    let liveList = [];
+    try {
+      liveList = await fetchLiveModelsForProvider(currentProvider, key);
+    } catch (e) {
+      if (e?.kind === "auth") {
+        setStatus("var(--red)", `❌ מפתח API שגוי: ${e.message || e}`);
+        return { ok: false, error: e.message || String(e) };
+      }
+      // Fallback to curated list if /models endpoint had a temporary CORS/network issue
+      liveList = (PROVIDERS[currentProvider]?.models || []).slice();
+    }
+
+    if (liveList.length === 0) {
+      liveList = (PROVIDERS[currentProvider]?.models || []).slice();
+    }
+
+    // Build top-down fast+quality probe queue (max 6 candidates so probing stays super fast!)
+    const candidates = liveList.slice(0, 6);
+    let hitPaidLimit = false;
+    let lastErr = "אין מודל פעיל זמין";
+
+    for (let i = 0; i < candidates.length; i++) {
+      const cand = candidates[i];
+      setStatus("var(--cyan)", `בודק מודל איכותי #${i + 1}: ${cand.id}...`);
+      try {
+        const res = await callProviderLLM(testPrompt, cand.id);
+        const arr = parseJsonArrayRobust(res.text);
+        if (arr && arr.length >= 1) {
+          $("model-select").value = cand.id;
+          localStorage.setItem(`g6he_model_${currentProvider}`, cand.id);
+          lastProbedKeySig = `${currentProvider}:${key}`;
+          userManualModelOverride = false;
+
+          const isPaidWin = !hitPaidLimit && (currentProvider !== "gemini" || cand.tier === "paid" || cand.score >= 950);
+          if (currentProvider === "gemini") {
+            detectedTierKind = isPaidWin ? "paid" : "free";
+            detectedTierText = isPaidWin
+              ? "🏆 הכי איכותי ומהיר (Pro / Premium)"
+              : "⭐ המודל החינמי האיכותי והמהיר ביותר";
+          } else {
+            detectedTierKind = "paid";
+            detectedTierText = "🏆 הכי איכותי ומהיר למפתח שלך";
+          }
+          updateActiveModelBar();
+          setStatus(
+            "var(--teal)",
+            `✅ מוכן! נבחר אוטומטית: ${cand.id} (${detectedTierText} מתוך ${liveList.length} מודלים)`
+          );
+          logLine(`Auto-selected best fast+quality model: ${currentProvider}/${cand.id} (probed ${i + 1}/${candidates.length}).`);
+          return { ok: true, model: cand.id };
+        }
+      } catch (e) {
+        lastErr = e?.message || String(e);
+        if (e?.kind === "quota_exhausted" || /limit:\s*0|billing|tier/i.test(lastErr)) {
+          hitPaidLimit = true;
+        }
+        // Note: key already passed /models; a 403/404/429 on one model just means skip to next model!
+        logLine(`Probe skipped ${cand.id}: ${lastErr.slice(0, 120)}`);
+      }
+    }
+
+    setStatus("var(--red)", `❌ לא נמצא מודל זמין במפתח זה: ${lastErr}`);
+    return { ok: false, error: lastErr };
   }
 
   function getActiveModel() {
@@ -269,14 +416,14 @@
     return $("api-key").value.trim();
   }
 
-  // ---- Prompt Builder (Locked high-quality Hebrew prompt + Glossary) ----
+  // ---- Prompt Builder (High-quality cinematic Israeli Hebrew + scene continuity + Glossary) ----
   function buildTranslationPrompt(batchRows) {
     const lines = batchRows.map((r) => `${r.hash}\t${r.text}`).join("\n");
     return (
-      "You are a professional Hebrew video-game localizer translating main story gameplay subtitles.\n" +
+      "You are an elite Israeli Hebrew game localizer translating main story cinematic subtitles.\n" +
       "RULES (STRICT):\n" +
-      "1. Translate EVERY line into natural, idiomatic spoken Israeli Hebrew (street/cinematic tone, not stiff).\n" +
-      "2. Infer speaker & listener gender (masculine/feminine) carefully from context (e.g. 'Lu'/'girl'/'ma\\'am' -> feminine; 'Jay'/'bro'/'man'/'sir' -> masculine).\n" +
+      "1. Translate EVERY line into natural, sharp, spoken Israeli Hebrew (cinematic/street register — NEVER stiff or literal English idioms; e.g. adapt slang naturally and keep subtitles concise for on-screen reading).\n" +
+      "2. Lines are ordered consecutively by scene: use surrounding lines to keep conversation flow, tone, and speaker/listener gender (masculine vs feminine verbs & pronouns) 100% consistent.\n" +
       "3. PRESERVE EVERY control tag VERBATIM in the exact right position: ~sl:...~, ~n~, ~tone~, ~t~, ~b~, ~s~, ~o~, ~r~, ~COLOR_...~, ~INPUT_...~, ~BLIP_...~, ~1~, ~2~, ~1$~, ~a~, <b>, </b>.\n" +
       "4. Output normal logical Hebrew UTF-8 (do NOT reverse letters).\n" +
       "5. Keep names consistent with this glossary:\n" +
@@ -319,32 +466,39 @@
     return { kind: "other", message: errMsg };
   }
 
-  async function callProviderLLM(promptText) {
+  async function callProviderLLM(promptText, modelOverride) {
     const key = getApiKey();
-    const model = getActiveModel();
+    const model = modelOverride || getActiveModel();
     if (!key) throw { kind: "auth", message: "לא הוזן מפתח API" };
 
     if (currentProvider === "gemini") {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const genCfg = {
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "ARRAY",
+          items: {
+            type: "OBJECT",
+            properties: {
+              h: { type: "STRING" },
+              he: { type: "STRING" },
+            },
+            required: ["h", "he"],
+          },
+        },
+      };
+      // Keep latency blazing fast (no wasted overthinking on single subtitle lines!)
+      if (/gemini-3\.(?:5|1)-flash/i.test(model)) {
+        genCfg.thinkingConfig = { thinkingLevel: "MINIMAL" };
+      } else if (/gemini-3\.[6-9]-flash|gemini-3-flash/i.test(model)) {
+        genCfg.thinkingConfig = { thinkingLevel: "LOW" };
+      }
       const resp = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: promptText }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            responseSchema: {
-              type: "ARRAY",
-              items: {
-                type: "OBJECT",
-                properties: {
-                  h: { type: "STRING" },
-                  he: { type: "STRING" },
-                },
-                required: ["h", "he"],
-              },
-            },
-          },
+          generationConfig: genCfg,
         }),
       });
       const data = await resp.json().catch(() => ({}));
@@ -699,7 +853,6 @@
     selectedShard = sh;
     quotaStopped = false;
     showBanner(null, "");
-    $("manual-code").value = sh.code;
     renderShardGrid();
 
     const resp = await fetch(`shards/${sh.id}.tsv?v=${Date.now()}`);
@@ -725,8 +878,9 @@
     }
 
     const claim = activeClaims.get(sh.id);
+    const claimLink = claim?.url ? ` (<a href="${claim.url}" target="_blank">לצפייה</a>)` : "";
     const claimNote = claim
-      ? `<br>⚠️ <strong>שים לב:</strong> בלוק זה ננעל לאחרונה ע"י <b>${escapeHtml(claim.user)}</b> (<a href="${claim.url}" target="_blank">לצפייה ב-Claim</a>). מומלץ לבחור בלוק פנוי אחר!`
+      ? `<br>⚠️ <strong>שים לב:</strong> בלוק זה פעיל כרגע אצל <b>${escapeHtml(claim.user)}</b>${claimLink} — בהפעלה האתר ידלג אוטומטית לבלוק פנוי.`
       : "";
     const partialNote =
       sh.status === "partial"
@@ -734,12 +888,12 @@
         : "";
 
     const sb = $("selected-shard-banner");
-    sb.innerHTML = `📌 נבחר בלוק <strong>${sh.id}</strong> (קוד: <code>${sh.code}</code>) — <strong>${shardRows.length}</strong> שורות להשלמה (שמירה מקומית בדפדפן: ${translations.size} שורות)${partialNote}${claimNote}`;
+    sb.innerHTML = `📌 בלוק פעיל: <strong>${sh.id}</strong> (קוד: <code>${sh.code}</code>) — <strong>${shardRows.length}</strong> שורות להשלמה (שמירה מקומית: ${translations.size} שורות)${partialNote}${claimNote}`;
     sb.classList.add("show");
 
     $("btn-start").disabled = shardRows.length === 0;
-    $("btn-claim-github").disabled = !manifest.repo;
-    $("btn-clear-local").disabled = false;
+    const clearBtn = $("btn-clear-local");
+    if (clearBtn) clearBtn.disabled = false;
     updateRunMetrics();
     renderPreviewRows();
     logLine(`Loaded ${sh.id} (${sh.code}): ${shardRows.length} remaining lines, ${translations.size} resumed from localStorage.`);
@@ -753,7 +907,7 @@
 
     $("run-progress-label").textContent = selectedShard
       ? `בלוק ${selectedShard.id} (${selectedShard.code})`
-      : "טרם נבחר בלוק";
+      : "מוכן להפעלה אוטומטית";
     $("run-progress-nums").textContent = `${done} / ${total} (${pct.toFixed(1)}%)`;
     $("run-progress-fill").style.width = `${pct.toFixed(1)}%`;
 
@@ -773,18 +927,20 @@
       driveBtn.classList.toggle("hidden", !DRIVE_RELAY_URL);
       driveBtn.disabled = !canExport;
     }
-    $("btn-download").disabled = !canExport;
-    $("btn-submit-github").disabled = !canExport || !manifest?.repo;
-    $("btn-copy-tsv").disabled = !canExport;
+    const dlBtn = $("btn-download");
+    if (dlBtn) dlBtn.disabled = !canExport;
 
-    if (canExport && selectedShard) {
-      const isComplete = rem === 0;
-      const statusLabel = isComplete
-        ? `✅ COMPLETE (${done}/${total})`
-        : `🟠 PARTIAL (${done}/${total} — נותרו ${rem} למתנדב הבא!)`;
-      $("submit-hint").innerHTML = `סטטוס הגשה: <strong>${statusLabel}</strong>`;
-    } else {
-      $("submit-hint").textContent = "";
+    const hint = $("submit-hint");
+    if (hint) {
+      if (canExport && selectedShard) {
+        const isComplete = rem === 0;
+        const statusLabel = isComplete
+          ? `✅ COMPLETE (${done}/${total})`
+          : `🟠 PARTIAL (${done}/${total} — נותרו ${rem} למתנדב הבא!)`;
+        hint.innerHTML = `סטטוס שמירה: <strong>${statusLabel}</strong>`;
+      } else {
+        hint.textContent = "";
+      }
     }
   }
 
@@ -826,15 +982,32 @@
   }
 
   async function runTranslationLoop() {
-    if (!getApiKey()) {
+    const key = getApiKey();
+    if (!key) {
       showBanner("err-banner", "❌ נא להזין מפתח API בשלב 1 לפני שמתחילים.");
       return;
     }
 
+    $("btn-start").disabled = true;
+    // Automatically pick the best fast+high-quality model for this key if not probed yet (unless user manually picked one)
+    const keySig = `${currentProvider}:${key}`;
+    if (currentProvider !== "custom" && !userManualModelOverride && lastProbedKeySig !== keySig) {
+      $("m-state").textContent = "מאתר מודל...";
+      const probe = await autoSelectBestModel($("test-key-status"));
+      if (!probe.ok) {
+        $("m-state").textContent = "שגיאת מפתח ❌";
+        showBanner("err-banner", `❌ ${escapeHtml(probe.error)}`);
+        $("btn-start").disabled = false;
+        return;
+      }
+    }
+
     if (!selectedShard || shardRows.length === 0 || translations.size >= shardRows.length) {
+      $("m-state").textContent = "בוחר בלוק...";
       const nextSh = await pickNextFreeShard();
       if (!nextSh) {
         showBanner("done-banner", "🎉 כל בלוקי הסיפור תפוסים או הושלמו! תודה ענקית!");
+        $("btn-start").disabled = false;
         return;
       }
       await selectShardById(nextSh.id);
@@ -845,11 +1018,11 @@
     quotaStopped = false;
     if (startTimeMs === 0) startTimeMs = Date.now();
     showBanner(null, "");
-    $("btn-start").disabled = true;
     $("btn-pause").disabled = false;
 
-    const batchSize = parseInt($("batch-size").value, 10) || 50;
+    const batchSize = parseInt($("batch-size")?.value || "40", 10) || 40;
     let consecutive429 = 0;
+    const failedModelsThisRun = new Set();
 
     while (running && !paused) {
       $("m-state").textContent = `נועל ${selectedShard.id}...`;
@@ -988,6 +1161,23 @@
           }
 
           if (kind === "quota_exhausted") {
+            // Smart fallback: if a higher-tier model hit daily/zero quota, step down cleanly to next working fast model!
+            const curM = getActiveModel();
+            failedModelsThisRun.add(curM);
+            const livePool = liveDiscoveredModels[currentProvider] || PROVIDERS[currentProvider]?.models || [];
+            const fallback = currentProvider !== "custom" && !userManualModelOverride
+              ? livePool.find((m) => !failedModelsThisRun.has(m.id))
+              : null;
+            if (fallback && failedModelsThisRun.size <= 3) {
+              $("model-select").value = fallback.id;
+              localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
+              detectedTierText = "⚡ עבר אוטומטית למודל המשך פנוי";
+              detectedTierKind = "free";
+              updateActiveModelBar();
+              logLine(`Quota hit on ${curM} — automatically switching to ${fallback.id} to continue seamlessly!`);
+              await new Promise((r) => setTimeout(r, 1000));
+              continue;
+            }
             quotaStopped = true;
             running = false;
             $("m-state").textContent = "מכסה נגמרה 🟠";
@@ -995,9 +1185,7 @@
               "quota-banner",
               `⚠️ <strong>נגמרה מכסת הטוקנים / הקרדיט של המפתח (${escapeHtml(msg)})!</strong><br>` +
                 `השלמת היום <b>${completedShardsThisSession}</b> בלוקים מלאים + <strong>${translations.size}/${shardRows.length}</strong> שורות (<code>PARTIAL</code>) בבלוק <strong>${selectedShard.id}</strong>.<br>` +
-                (DRIVE_RELAY_URL
-                  ? `☁️ מעלה אוטומטית ל-Google Drive — והמתנדב הבא יקבל רק את ${shardRows.length - translations.size} השורות שנותרו!`
-                  : `👇 הורד או שלח ל-GitHub בשלב 4 — השורות שלך יישמרו, והמתנדב הבא יקבל רק את ${shardRows.length - translations.size} השורות שנותרו!`)
+                `☁️ מעלה אוטומטית ל-Google Drive — והמתנדב הבא יקבל רק את ${shardRows.length - translations.size} השורות שנותרו!`
             );
             logLine(`QUOTA EXHAUSTED: ${msg} — saved PARTIAL ${selectedShard.id} (${translations.size}/${shardRows.length}).`);
             if (DRIVE_RELAY_URL && translations.size > 0) {
@@ -1110,15 +1298,23 @@
 
     $("api-key").addEventListener("input", () => {
       localStorage.setItem(`g6he_key_${currentProvider}`, $("api-key").value.trim());
+      lastProbedKeySig = "";
+      userManualModelOverride = false;
+      updateActiveModelBar();
     });
-    $("model-select").addEventListener("change", () => {
+    $("model-select")?.addEventListener("change", () => {
       localStorage.setItem(`g6he_model_${currentProvider}`, $("model-select").value);
+      userManualModelOverride = true;
+      detectedTierText = "בחירה ידנית (מתקדם)";
+      detectedTierKind = "";
+      updateActiveModelBar();
     });
     $("custom-url").addEventListener("input", () => {
       localStorage.setItem("g6he_custom_url", $("custom-url").value.trim());
     });
     $("custom-model").addEventListener("input", () => {
       localStorage.setItem("g6he_custom_model", $("custom-model").value.trim());
+      updateActiveModelBar();
     });
     $("contributor-name").value = localStorage.getItem("g6he_contrib") || "";
     $("contributor-name").addEventListener("input", () => {
@@ -1130,111 +1326,11 @@
       inp.type = inp.type === "password" ? "text" : "password";
     });
 
-    $("btn-fetch-models")?.addEventListener("click", async () => {
-      const st = $("test-key-status");
-      const key = getApiKey();
-      if (!key) {
-        st.style.color = "var(--red)";
-        st.textContent = "❌ קודם הדבק מפתח API";
-        return;
-      }
-      st.style.color = "var(--cyan)";
-      st.textContent = "טוען מודלים זמינים ישירות מה-API...";
-      try {
-        const list = await fetchLiveModelsForProvider(currentProvider, key);
-        if (list.length > 0) {
-          st.style.color = "var(--teal)";
-          st.textContent = `✅ נטענו ${list.length} מודלים פעילים מהמפתח שלך! (נבחר: ${getActiveModel()})`;
-        } else {
-          st.style.color = "var(--amber)";
-          st.textContent = "לא נמצאו מודלים חדשים — נשארים עם ברירת המחדל.";
-        }
-      } catch (e) {
-        st.style.color = "var(--red)";
-        st.textContent = `❌ שגיאה בטעינת מודלים: ${e.message || e}`;
-      }
-    });
-
     $("btn-test-key").addEventListener("click", async () => {
-      const st = $("test-key-status");
-      const testPrompt = 'Return ONLY this exact JSON array: [{"h":"00000001","he":"שלום"}]';
-      st.style.color = "var(--cyan)";
-      st.textContent = "בודק חיבור...";
-      try {
-        const res = await callProviderLLM(testPrompt);
-        const arr = parseJsonArrayRobust(res.text);
-        if (arr && arr.length >= 1) {
-          st.style.color = "var(--teal)";
-          st.textContent = `✅ המפתח תקין ופעיל! (${currentProvider} / ${getActiveModel()})`;
-          // Silently refresh live models list in background so user also sees every model available on their key
-          if (currentProvider !== "custom" && !liveDiscoveredModels[currentProvider]) {
-            fetchLiveModelsForProvider(currentProvider, getApiKey()).catch(() => {});
-          }
-          return;
-        }
-        throw new Error("Unexpected response");
-      } catch (e) {
-        const msg = String(e.message || e);
-        const isModelDeprecated = /no longer available|not found|does not exist|deprecated|invalid model/i.test(msg);
-        if (isModelDeprecated && currentProvider !== "custom") {
-          st.style.color = "var(--amber)";
-          st.textContent = "המודל שנבחר לא זמין למפתח הזה — מחפש אוטומטית מודל פעיל מהחשבון שלך...";
-          try {
-            const live = await fetchLiveModelsForProvider(currentProvider, getApiKey());
-            if (live.length > 0) {
-              // Pick a different live model if the failed one was first
-              const failedModel = getActiveModel();
-              const next = live.find((m) => m.id !== failedModel) || live[0];
-              $("model-select").value = next.id;
-              localStorage.setItem(`g6he_model_${currentProvider}`, next.id);
-              const retryRes = await callProviderLLM(testPrompt);
-              const retryArr = parseJsonArrayRobust(retryRes.text);
-              if (retryArr && retryArr.length >= 1) {
-                st.style.color = "var(--teal)";
-                st.textContent = `✅ הוחלף אוטומטית למודל פעיל והמפתח תקין! (${currentProvider} / ${next.id})`;
-                return;
-              }
-            }
-          } catch (_) {}
-        }
-        st.style.color = "var(--red)";
-        st.textContent = `❌ נכשל: ${msg}`;
-      }
+      await autoSelectBestModel($("test-key-status"));
     });
 
-    $("btn-auto-pick").addEventListener("click", async () => {
-      if (!manifest) return;
-      await refreshGitHubClaims();
-      renderDashboard();
-      renderShardGrid();
-      // Prioritize PARTIAL unclaimed shards first (finish open shards cleanly!), then TODO unclaimed
-      const pick =
-        manifest.shards.find((s) => effectiveShardStatus(s) === "partial") ||
-        manifest.shards.find((s) => effectiveShardStatus(s) === "todo");
-      if (!pick) {
-        showBanner("done-banner", "🎉 כל בלוקי הסיפור תפוסים או הושלמו! תודה ענקית!");
-        return;
-      }
-      await selectShardById(pick.id);
-    });
-
-    $("btn-load-code").addEventListener("click", () => selectShardById($("manual-code").value));
-
-    $("btn-claim-github").addEventListener("click", () => {
-      if (!selectedShard || !manifest?.repo) return;
-      const contrib = $("contributor-name").value.trim() || "מתנדב";
-      const title = encodeURIComponent(`[CLAIM] ${selectedShard.id} (${selectedShard.code})`);
-      const body = encodeURIComponent(
-        `מתנדב: ${contrib}\nבלוק: ${selectedShard.id} (${selectedShard.code})\nשורות שנותרו: ${shardRows.length}\n\n*(נעילה אוטומטית לשעתיים למניעת כפילות תרגום)*`
-      );
-      window.open(
-        `https://github.com/${manifest.repo}/issues/new?labels=claim&title=${title}&body=${body}`,
-        "_blank",
-        "noopener"
-      );
-    });
-
-    $("btn-refresh-claims").addEventListener("click", async () => {
+    $("btn-refresh-claims")?.addEventListener("click", async () => {
       await refreshGitHubClaims();
       renderDashboard();
       renderShardGrid();
@@ -1248,9 +1344,9 @@
       });
     });
 
-    $("shard-search").addEventListener("input", renderShardGrid);
+    $("shard-search")?.addEventListener("input", renderShardGrid);
 
-    $("shard-grid").addEventListener("click", (e) => {
+    $("shard-grid")?.addEventListener("click", (e) => {
       const chip = e.target.closest(".shard-chip");
       if (chip) selectShardById(chip.dataset.sid);
     });
@@ -1260,7 +1356,7 @@
       paused = true;
       running = false;
     });
-    $("btn-clear-local").addEventListener("click", () => {
+    $("btn-clear-local")?.addEventListener("click", () => {
       if (!selectedShard) return;
       if (!confirm(`למחוק את השמירה המקומית של ${selectedShard.id} מהדפדפן?`)) return;
       translations.clear();
@@ -1275,7 +1371,7 @@
       if (p) await autoUploadToDrive(p);
     });
 
-    $("btn-download").addEventListener("click", () => {
+    $("btn-download")?.addEventListener("click", () => {
       const p = buildSubmissionPayload();
       if (!p) return;
       const blob = new Blob([p.content], { type: "text/tab-separated-values;charset=utf-8" });
@@ -1285,25 +1381,6 @@
       a.click();
       URL.revokeObjectURL(a.href);
       logLine(`Downloaded ${p.filename} (${p.statusStr}, ${p.done}/${p.total} lines).`);
-    });
-
-    $("btn-copy-tsv").addEventListener("click", async () => {
-      const p = buildSubmissionPayload();
-      if (!p) return;
-      await navigator.clipboard.writeText(p.content);
-      $("submit-hint").innerHTML = `✅ הועתק ללוח! (${p.filename} — ${p.statusStr} ${p.done}/${p.total})`;
-    });
-
-    $("btn-submit-github").addEventListener("click", async () => {
-      const p = buildSubmissionPayload();
-      if (!p || !manifest?.repo) return;
-      try {
-        await navigator.clipboard.writeText(p.content);
-      } catch (_) {}
-      const msg = encodeURIComponent(`Submit ${selectedShard.id} [${p.statusStr} ${p.done}/${p.total}] by ${p.contrib}`);
-      const url = `https://github.com/${manifest.repo}/new/main/submissions?filename=${encodeURIComponent(p.filename)}&message=${msg}`;
-      $("submit-hint").innerHTML = `✅ התרגום הועתק ללוח! בחלון GitHub שנפתח פשוט לחץ <strong>Ctrl+V</strong> ולחץ <strong>Commit changes / Propose changes</strong>.`;
-      window.open(url, "_blank", "noopener");
     });
   }
 

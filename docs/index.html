@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>סטודיו תרגום עברי RTL — פרויקט קהילתי מבוזר</title>
-  <link rel="stylesheet" href="style.css?v=20261210b">
+  <title>סטודיו תרגום עברי RTL — פרויקט קהילתי אוטומטי</title>
+  <link rel="stylesheet" href="style.css?v=20261210c">
 </head>
 <body>
 <div class="container">
@@ -13,11 +13,11 @@
     <div class="hero-top">
       <div>
         <h1>סטודיו תרגום עברי RTL — פרויקט קהילתי</h1>
-        <p class="subtitle">תרמו Tokens חינמיים (Gemini / ChatGPT / Claude) ישירות מהדפדפן — בלי התקנות, בלי התנגשויות, ועם המשך אוטומטי גם אם נגמרה המכסה באמצע!</p>
+        <p class="subtitle">מדביקים מפתח AI (Gemini / ChatGPT / Claude) ולוחצים התחל — האתר בוחר אוטומטית את המודל הכי איכותי למפתח שלך, נועל בלוק פנוי בלי כפילויות, ושומר אוטומטית ל-Drive!</p>
       </div>
       <div class="badges">
         <span class="badge pink">🎯 עדיפות 1: כתוביות הסיפור</span>
-        <span class="badge green">☁️ שמירה אוטומטית מלאה ל-Drive</span>
+        <span class="badge green">☁️ שמירה ונעילה אוטומטית 100%</span>
         <span class="badge green">🔒 המפתח נשאר רק בדפדפן שלך</span>
       </div>
     </div>
@@ -26,7 +26,7 @@
   <!-- Dashboard + Leaderboard -->
   <div class="grid-2">
     <section class="card" style="margin-bottom:0">
-      <h2>📊 התקדמות לפי סדר עדיפויות</h2>
+      <h2>📊 התקדמות הסיפור בזמן אמת</h2>
       <div id="priorities-box">טוען נתונים מ-manifest.json...</div>
       <div class="stat-row">
         <div class="stat-box"><div class="val" id="st-done" style="color:var(--teal)">-</div><div class="lbl">בלוקים שהושלמו ✅</div></div>
@@ -45,12 +45,12 @@
     </section>
   </div>
 
-  <!-- Step 1: Provider & API Key -->
+  <!-- Step 1: API Key + Auto Best-Quality Model Selection -->
   <section class="card">
-    <h2><span class="step-num">1</span> חיבור מפתח AI (Gemini / ChatGPT / Claude)</h2>
+    <h2><span class="step-num">1</span> חיבור מפתח AI (בחירת המודל הכי איכותי אוטומטית)</h2>
 
     <div class="provider-tabs" id="provider-tabs">
-      <button class="prov-btn active" data-provider="gemini">✨ Google Gemini (חינם!)</button>
+      <button class="prov-btn active" data-provider="gemini">✨ Google Gemini (חינם / Pro)</button>
       <button class="prov-btn" data-provider="openai">🤖 ChatGPT / OpenAI</button>
       <button class="prov-btn" data-provider="claude">🧠 Claude / Anthropic</button>
       <button class="prov-btn" data-provider="custom">⚡ OpenRouter / DeepSeek / Groq</button>
@@ -63,8 +63,8 @@
       </label>
 
       <label class="field">
-        <span>מודל תרגום</span>
-        <select id="model-select" class="ltr-input"></select>
+        <span>כינוי לטבלת התורמים (אופציונלי)</span>
+        <input id="contributor-name" type="text" placeholder="למשל: Avi_IL">
       </label>
 
       <label class="field hidden" id="custom-url-wrap">
@@ -74,83 +74,47 @@
 
       <label class="field hidden" id="custom-model-wrap">
         <span>שם המודל המדויק</span>
-        <input id="custom-model" type="text" class="ltr-input" placeholder="google/gemini-3.5-flash-lite">
-      </label>
-
-      <label class="field">
-        <span>כינוי לטבלת התורמים (אופציונלי)</span>
-        <input id="contributor-name" type="text" placeholder="למשל: Avi_IL">
-      </label>
-
-      <label class="field">
-        <span>גודל מנה בכל בקשה (מומלץ 40–50)</span>
-        <select id="batch-size">
-          <option value="25">25 שורות (הכי בטוח למפתחות חינמיים)</option>
-          <option value="40">40 שורות (מאוזן)</option>
-          <option value="50" selected>50 שורות (מומלץ — מהיר וחסכוני)</option>
-          <option value="80">80 שורות (מהיר מאוד — למפתחות בתשלום)</option>
-        </select>
+        <input id="custom-model" type="text" class="ltr-input" placeholder="google/gemini-3.8-flash">
       </label>
     </div>
 
     <div class="btn-row">
+      <button class="btn btn-cyan" id="btn-test-key">✨ בדוק מפתח ובחר אוטומטית את המודל האיכותי ביותר</button>
       <button class="btn btn-ghost" id="btn-toggle-key">👁 הצג/הסתר מפתח</button>
-      <button class="btn btn-cyan" id="btn-test-key">🔌 בדוק תקינות מפתח</button>
-      <button class="btn btn-ghost" id="btn-fetch-models">🔄 טען מודלים זמינים מהמפתח</button>
       <span id="test-key-status" style="font-size:13px"></span>
     </div>
 
+    <div class="active-model-bar" id="active-model-bar">
+      🤖 מודל פעיל: <strong id="active-model-label" class="ltr-inline">יזוהה אוטומטית מהמפתח שלך</strong>
+      <span class="tier-pill" id="active-tier-pill">אוטומטי (איכות מקסימלית)</span>
+    </div>
+
     <div class="security-note">
-      🔒 <strong>פרטיות מלאה:</strong> מפתח ה-API נשמר אך ורק ב-<code>localStorage</code> של הדפדפן שלך ונשלח ישירות לשרתי Google / OpenAI / Anthropic — הוא לעולם לא נשלח אלינו ולא נכתב ל-GitHub.
+      🔒 <strong>פרטיות מלאה:</strong> מפתח ה-API נשמר אך ורק ב-<code>localStorage</code> של הדפדפן שלך ונשלח ישירות לספק ה-AI — הוא לעולם לא נשלח אלינו.
     </div>
   </section>
 
-  <!-- Step 2: Shard Selection & Claiming -->
+  <!-- Step 2: 1-Click Automatic Translation + Live Preview -->
   <section class="card">
-    <h2><span class="step-num">2</span> בחירת בלוק סיפור (עדיפות 1 — בלי התנגשויות)</h2>
+    <h2><span class="step-num">2</span> תרגום אוטומטי מלא + Preview חי</h2>
+    <p class="subtitle" style="margin-bottom:12px">
+      פשוט לוחצים <strong>התחל</strong> — האתר בוחר ונועל אוטומטית בלוק סיפור פנוי, מתרגם במודל האיכותי ביותר שזמין למפתח שלך, שומר אוטומטית ל-Google Drive וממשיך לבלוק הבא! אם המכסה היומית נגמרת באמצע, הכול נשמר כ-<code>PARTIAL</code> בלי שום אובדן.
+    </p>
 
-    <div class="btn-row" style="margin-top:0; margin-bottom:12px">
-      <button class="btn btn-primary" id="btn-auto-pick">⚡ בחר לי אוטומטית את הבלוק הפנוי הבא</button>
-      <input id="manual-code" type="text" class="ltr-input" style="width:200px" placeholder="קוד בלוק: S001 או G6-S001-...">
-      <button class="btn btn-ghost" id="btn-load-code">טען קוד</button>
-      <button class="btn btn-amber" id="btn-claim-github" disabled>🔒 נעל בלוק ב-GitHub (מונע כפילות)</button>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-teal btn-lg" id="btn-start">▶ התחל תרגום אוטומטי</button>
+      <button class="btn btn-amber" id="btn-pause" disabled>⏸ השהה</button>
       <button class="btn btn-ghost" id="btn-refresh-claims">🔄 רענן סטטוס</button>
     </div>
 
     <div class="banner cyan" id="selected-shard-banner"></div>
-
-    <div class="shard-filters">
-      <button class="filter-pill active" data-filter="available">פנויים + חלקיים</button>
-      <button class="filter-pill" data-filter="partial">🟠 חלקיים להמשך</button>
-      <button class="filter-pill" data-filter="claimed">🟡 בתהליך</button>
-      <button class="filter-pill" data-filter="done">✅ הושלמו</button>
-      <button class="filter-pill" data-filter="all">הכול (348)</button>
-      <input id="shard-search" type="text" class="ltr-input" style="width:150px; padding:5px 9px; font-size:12px" placeholder="חפש S042...">
-    </div>
-    <div class="shard-grid" id="shard-grid"></div>
-  </section>
-
-  <!-- Step 3: Live Translation Engine + Quota Detection -->
-  <section class="card">
-    <h2><span class="step-num">3</span> תרגום חי + זיהוי אוטומטי של מגבלת Tokens</h2>
-
-    <div class="btn-row" style="margin-top:0">
-      <button class="btn btn-teal" id="btn-start">▶ התחל / המשך תרגום</button>
-      <button class="btn btn-amber" id="btn-pause" disabled>⏸ השהה</button>
-      <button class="btn btn-danger" id="btn-clear-local" disabled>🗑 אפס שמירה מקומית לבלוק זה</button>
-      <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--text); cursor:pointer; margin-right:6px">
-        <input type="checkbox" id="chk-auto-next" checked style="width:16px; height:16px; accent-color:var(--pink)">
-        🔁 המשך אוטומטית לבלוק הפנוי הבא בסיום (מצב מרתון)
-      </label>
-    </div>
-
     <div class="banner amber" id="quota-banner"></div>
     <div class="banner green" id="done-banner"></div>
     <div class="banner red" id="err-banner"></div>
 
     <div style="margin-top:12px">
       <div class="prio-head">
-        <span id="run-progress-label">טרם נבחר בלוק</span>
+        <span id="run-progress-label">מוכן להפעלה אוטומטית</span>
         <span class="prio-nums" id="run-progress-nums">0 / 0 (0.0%)</span>
       </div>
       <div class="track"><div class="fill" id="run-progress-fill" style="width:0%; background:linear-gradient(90deg, var(--teal), var(--cyan))"></div></div>
@@ -162,37 +126,69 @@
       <div class="metric"><div class="m-val" id="m-tokens">0</div><div class="m-lbl">סה"כ Tokens שנצרכו</div></div>
       <div class="metric"><div class="m-val" id="m-speed">0 / min</div><div class="m-lbl">קצב תרגום</div></div>
       <div class="metric"><div class="m-val" id="m-retries">0</div><div class="m-lbl">תיקוני תגים / ניסיונות</div></div>
-      <div class="metric"><div class="m-val" id="m-state">ממתין</div><div class="m-lbl">סטטוס מנוע</div></div>
+      <div class="metric"><div class="m-val" id="m-state">מוכן</div><div class="m-lbl">סטטוס מנוע</div></div>
     </div>
-
-    <div class="log-box" id="log-box">Ready. Select a provider & shard to begin.</div>
 
     <table class="preview">
       <thead>
-        <tr><th style="width:78px">Hash</th><th style="text-align:left">English</th><th>עברית (לייב)</th></tr>
+        <tr><th style="width:78px">Hash</th><th style="text-align:left">English</th><th>עברית (Preview חי)</th></tr>
       </thead>
       <tbody id="preview-tbody">
         <tr><td colspan="3" style="text-align:center; color:var(--muted)">השורות המתורגמות יופיעו כאן בזמן אמת...</td></tr>
       </tbody>
     </table>
+
+    <div class="log-box" id="log-box">Ready. Paste your API key and press Start — best model &amp; free block are picked automatically.</div>
   </section>
 
-  <!-- Step 4: Auto-Submitted to Google Drive (+ optional backup download) -->
-  <section class="card">
-    <h2><span class="step-num">4</span> שליחה אוטומטית ל-Google Drive (מלא או חלקי!)</h2>
-    <p class="subtitle" style="margin-bottom:10px">
-      <strong>הכול קורה אוטומטית!</strong> בסיום כל בלוק — או ברגע שנגמרת המכסה היומית (<code>PARTIAL</code>) — התרגום נשמר אוטומטית ישירות לתיקיית הפרויקט ב-Google Drive והאתר עובר לבלוק הפנוי הבא. הכפתורים למטה הם רק לגיבוי/שליחה ידנית אם עצרת באמצע:
-    </p>
-    <div class="btn-row">
-      <button class="btn btn-teal hidden" id="btn-upload-drive" disabled>☁️ העלה ישירות ל-Google Drive (קליק 1!)</button>
-      <button class="btn btn-primary" id="btn-download" disabled>💾 הורד קובץ TSV לשליחה</button>
-      <button class="btn btn-cyan" id="btn-submit-github" disabled>🚀 העתק ופתח העלאה ב-GitHub (PR)</button>
-      <button class="btn btn-ghost" id="btn-copy-tsv" disabled>📋 העתק TSV ללוח</button>
+  <!-- Optional Collapsed Advanced Controls (zero clutter on main screen) -->
+  <details class="advanced-box">
+    <summary>⚙️ הגדרות מתקדמות וגיבוי ידני (אופציונלי — לא חובה לגעת)</summary>
+    <div class="advanced-inner">
+      <div class="form-grid">
+        <label class="field" id="model-select-wrap">
+          <span>בחירת מודל ידנית (מדורג מהאיכותי ביותר למטה)</span>
+          <select id="model-select" class="ltr-input"></select>
+        </label>
+
+        <label class="field">
+          <span>גודל מנה בכל בקשה (מומלץ 40 לאיכות גבוהה)</span>
+          <select id="batch-size">
+            <option value="25">25 שורות (הכי מדויק / בטוח למפתחות חינמיים)</option>
+            <option value="40" selected>40 שורות (מומלץ — איזון מושלם לאיכות ומהירות)</option>
+            <option value="50">50 שורות (מהיר)</option>
+            <option value="80">80 שורות (מהיר מאוד — למפתחות Pro)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="btn-row">
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--text); cursor:pointer">
+          <input type="checkbox" id="chk-auto-next" checked style="width:16px; height:16px; accent-color:var(--pink)">
+          🔁 המשך אוטומטית לבלוק הפנוי הבא בסיום (מצב מרתון)
+        </label>
+        <button class="btn btn-teal" id="btn-upload-drive" disabled>☁️ שמור עכשיו ל-Google Drive</button>
+        <button class="btn btn-ghost" id="btn-download" disabled>💾 הורד גיבוי TSV</button>
+        <button class="btn btn-danger" id="btn-clear-local" disabled>🗑 אפס שמירה מקומית</button>
+      </div>
+      <div id="submit-hint" style="margin-top:8px; font-size:13px; color:var(--muted)"></div>
+
+      <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:12px">
+        <div class="shard-filters">
+          <span style="font-size:13px; color:var(--muted); font-weight:600">מפת 348 הבלוקים:</span>
+          <button class="filter-pill active" data-filter="available">פנויים + חלקיים</button>
+          <button class="filter-pill" data-filter="partial">🟠 חלקיים</button>
+          <button class="filter-pill" data-filter="claimed">🟡 בתהליך</button>
+          <button class="filter-pill" data-filter="done">✅ הושלמו</button>
+          <button class="filter-pill" data-filter="all">הכול (348)</button>
+          <input id="shard-search" type="text" class="ltr-input" style="width:140px; padding:5px 9px; font-size:12px" placeholder="חפש S042...">
+        </div>
+        <div class="shard-grid" id="shard-grid"></div>
+      </div>
     </div>
-    <div id="submit-hint" style="margin-top:8px; font-size:13px; color:var(--muted)"></div>
-  </section>
+  </details>
 
 </div>
-<script src="app.js?v=20261210b"></script>
+<script src="app.js?v=20261210c"></script>
 </body>
 </html>
