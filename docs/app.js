@@ -19,16 +19,14 @@
 
   const PROVIDERS = {
     gemini: {
-      label: 'מפתח Gemini API (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">הוצא מפתח חינמי ב-15 שניות</a>)',
-      placeholder: "AIzaSy...",
+      label: 'מפתח Gemini API (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">הוצא מפתח ב-15 שניות</a>)',
+      placeholder: "AIzaSy... / AQ...",
       models: [
-        { id: "gemini-3.8-flash", name: "gemini-3.8-flash (⭐ מהיר + איכות הכי גבוהה!)", score: 1000, tier: "best" },
-        { id: "gemini-3.7-flash", name: "gemini-3.7-flash (⭐ מהיר + איכות גבוהה)", score: 985, tier: "best" },
-        { id: "gemini-3.6-flash", name: "gemini-3.6-flash (⭐ מהיר מאוד — 120+ שורות/דקה!)", score: 975, tier: "best" },
-        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (⭐ מהיר + איכות גבוהה)", score: 950, tier: "best" },
-        { id: "gemini-3.5-flash-lite", name: "gemini-3.5-flash-lite (⚡ חינמי מהיר ואיכותי)", score: 900, tier: "free" },
-        { id: "gemini-3.1-flash-lite", name: "gemini-3.1-flash-lite (⚡ חינמי מהיר)", score: 860, tier: "free" },
-        { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (Gemini 4 — איטי יותר / חושב)", score: 680, tier: "paid" },
+        { id: "gemini-3.8-flash", name: "gemini-3.8-flash (🏆 הכי איכותי ומהיר!)", score: 1000, tier: "best" },
+        { id: "gemini-3.7-flash", name: "gemini-3.7-flash (⭐ איכות גבוהה + מהיר)", score: 985, tier: "best" },
+        { id: "gemini-3.6-flash", name: "gemini-3.6-flash (⭐ איכות גבוהה + מהיר מאוד)", score: 975, tier: "best" },
+        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (⭐ איכות גבוהה + מהיר)", score: 950, tier: "best" },
+        { id: "gemini-3-flash-preview", name: "gemini-3-flash-preview (⭐ איכות גבוהה — גיבוי)", score: 910, tier: "best" },
       ],
     },
     openai: {
@@ -36,10 +34,8 @@
       placeholder: "sk-...",
       models: [
         { id: "gpt-6.2-sol", name: "gpt-6.2-sol (🏆 Pro מהיר + איכות גבוהה)", score: 1000, tier: "paid" },
-        { id: "gpt-6.1-terra", name: "gpt-6.1-terra (⭐ מהיר מאוד + טבעי לעברית)", score: 960, tier: "paid" },
-        { id: "gpt-6-luna", name: "gpt-6-luna (⚡ הכי מהיר וחסכוני)", score: 880, tier: "paid" },
-        { id: "gpt-5.4", name: "gpt-5.4 (⭐ איכות גבוהה — גיבוי)", score: 840, tier: "paid" },
-        { id: "gpt-5-mini", name: "gpt-5-mini (⚡ חסכוני — גיבוי)", score: 780, tier: "paid" },
+        { id: "gpt-6.1-terra", name: "gpt-6.1-terra (⭐ מהיר + טבעי לעברית)", score: 960, tier: "paid" },
+        { id: "gpt-5.4", name: "gpt-5.4 (⭐ איכות גבוהה — גיבוי)", score: 880, tier: "paid" },
         { id: "gpt-6.2-astra", name: "gpt-6.2-astra (כבד / חושב ארוך — ידני בלבד)", score: 650, tier: "paid" },
       ],
     },
@@ -48,8 +44,7 @@
       placeholder: "sk-ant-...",
       models: [
         { id: "claude-sonnet-5-5", name: "claude-sonnet-5-5 (🏆 Pro מהיר + איכות עלית לעברית!)", score: 1000, tier: "paid" },
-        { id: "claude-haiku-5-5", name: "claude-haiku-5-5 (⚡ מהיר מאוד וחסכוני)", score: 910, tier: "paid" },
-        { id: "claude-sonnet-4-5", name: "claude-sonnet-4-5 (⭐ איכות עלית — גיבוי)", score: 860, tier: "paid" },
+        { id: "claude-sonnet-4-5", name: "claude-sonnet-4-5 (⭐ איכות עלית — גיבוי)", score: 880, tier: "paid" },
         { id: "claude-opus-5-5", name: "claude-opus-5-5 (כבד / יקר יותר — ידני בלבד)", score: 700, tier: "paid" },
       ],
     },
@@ -260,7 +255,7 @@
       );
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) throw classifyApiError(resp.status, data?.error?.message || `HTTP ${resp.status}`);
-      const skipRe = /embedding|image|veo|tts|audio|live|aqa|bison|gecko|robotics|computer-use|banana|decision|deep-research|transcribe|omni|customtools|-latest$|2\.5-|2\.0-|1\.5-|1\.0-/i;
+      const skipRe = /lite|embedding|image|veo|tts|audio|live|aqa|bison|gecko|robotics|computer-use|banana|decision|deep-research|transcribe|omni|customtools|argon|carbon|neon|hydrogen|-latest$|2\.5-|2\.0-|1\.5-|1\.0-/i;
       ids = (data.models || [])
         .filter(
           (m) =>
@@ -276,7 +271,7 @@
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) throw classifyApiError(resp.status, data?.error?.message || `HTTP ${resp.status}`);
-      const skipRe = /audio|realtime|transcribe|tts|whisper|dall-e|embedding|moderation|search|image|sora|codex|instruct|babbage|davinci|gpt-3\.5|-law|-healthcare|-cyber|-rosalind/i;
+      const skipRe = /mini|nano|luna|audio|realtime|transcribe|tts|whisper|dall-e|embedding|moderation|search|image|sora|codex|instruct|babbage|davinci|gpt-3\.5|-law|-healthcare|-cyber|-rosalind/i;
       ids = (data.data || [])
         .map((m) => m.id)
         .filter((id) => /^(gpt-|chatgpt-)/i.test(id) && !skipRe.test(id));
@@ -290,7 +285,7 @@
       });
       const data = await resp.json().catch(() => ({}));
       if (!resp.ok) throw classifyApiError(resp.status, data?.error?.message || `HTTP ${resp.status}`);
-      ids = (data.data || []).map((m) => m.id).filter((id) => /^claude-/i.test(id));
+      ids = (data.data || []).map((m) => m.id).filter((id) => /^claude-/i.test(id) && !/haiku/i.test(id));
     } else {
       return [];
     }
