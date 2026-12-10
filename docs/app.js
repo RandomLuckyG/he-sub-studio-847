@@ -59,10 +59,12 @@
     },
   };
   const liveDiscoveredModels = { gemini: null, openai: null, claude: null };
+  const probeFailedModels = new Set();
   let lastProbedKeySig = "";
   let userManualModelOverride = false;
   let detectedTierText = "אוטומטי (איכות + מהירות)";
   let detectedTierKind = "";
+  let lastUploadedCount = 0;
 
   // Global app state
   let manifest = null;
@@ -360,6 +362,7 @@
     }
 
     // Build top-down fast+quality probe queue (max 6 candidates so probing stays super fast!)
+    probeFailedModels.clear();
     const candidates = liveList.slice(0, 6);
     let hitPaidLimit = false;
     let lastErr = "אין מודל פעיל זמין";
@@ -396,10 +399,11 @@
         }
       } catch (e) {
         lastErr = e?.message || String(e);
+        probeFailedModels.add(cand.id);
         if (e?.kind === "quota_exhausted" || /limit:\s*0|billing|tier/i.test(lastErr)) {
           hitPaidLimit = true;
         }
-        // Note: key already passed /models; a 403/404/429 on one model just means skip to next model!
+        // Note: key already passed /models; a 403/404/429/503 on one model just means skip to next model!
         logLine(`Probe skipped ${cand.id}: ${lastErr.slice(0, 120)}`);
       }
     }
@@ -460,7 +464,17 @@
     if (status === 402 || isDailyQuota) {
       return { kind: "quota_exhausted", message: errMsg };
     }
-    if (status === 429 || lower.includes("resource_exhausted") || lower.includes("rate_limit") || lower.includes("overloaded")) {
+    if (
+      status === 503 ||
+      status === 502 ||
+      status === 504 ||
+      lower.includes("high demand") ||
+      lower.includes("overloaded") ||
+      lower.includes("unavailable")
+    ) {
+      return { kind: "overloaded", message: errMsg };
+    }
+    if (status === 429 || lower.includes("resource_exhausted") || lower.includes("rate_limit")) {
       return { kind: "rate_limit", message: errMsg };
     }
     return { kind: "other", message: errMsg };
@@ -667,6 +681,7 @@
       });
       const data = await resp.json();
       if (data && data.ok) {
+        lastUploadedCount = Math.max(lastUploadedCount, payload.done);
         $("submit-hint").innerHTML =
           `✅ <strong>הועלה אוטומטית ל-Google Drive בהצלחה!</strong> (<code>${escapeHtml(data.saved_file)}</code> — ${payload.statusStr} ${payload.done}/${payload.total}) — אין צורך להעתיק או לשלוח כלום!`;
         logLine(`AUTO-UPLOADED TO GOOGLE DRIVE: ${data.saved_file} (${payload.statusStr})`);
@@ -720,10 +735,20 @@
 
   function renderDashboard() {
     if (!manifest) return;
+    // Include live Google Drive uploads not yet merged into manifest.json so progress updates in real time!
+    let liveExtraUnique = 0;
+    for (const sh of manifest.shards) {
+      const sub = relaySubmitted.get(sh.id);
+      if (sub && sub.done > sh.done) {
+        liveExtraUnique += Math.min(sh.total, sub.done) - sh.done;
+      }
+    }
     const pbox = $("priorities-box");
     pbox.innerHTML = manifest.priorities
       .map((p) => {
-        const pct = p.total_game_lines ? (100 * p.done_game_lines) / p.total_game_lines : 0;
+        const effGameDone = p.active ? Math.min(p.total_game_lines, p.done_game_lines + liveExtraUnique) : p.done_game_lines;
+        const effCommDone = p.active ? Math.min(p.community_total_unique, p.community_done_unique + liveExtraUnique) : p.community_done_unique;
+        const pct = p.total_game_lines ? (100 * effGameDone) / p.total_game_lines : 0;
         const fillCol =
           p.id === 1
             ? "linear-gradient(90deg, var(--pink), var(--purple))"
@@ -731,15 +756,15 @@
               ? "var(--cyan)"
               : "var(--amber)";
         const extra = p.active
-          ? `<div style="font-size:11px; color:var(--muted); margin-top:4px">קהילה (בלוקים): ${p.community_done_unique.toLocaleString()} / ${p.community_total_unique.toLocaleString()} שורות ייחודיות</div>`
+          ? `<div style="font-size:11px; color:var(--muted); margin-top:4px">קהילה (בלוקים): ${effCommDone.toLocaleString()} / ${p.community_total_unique.toLocaleString()} שורות ייחודיות</div>`
           : "";
         return `
           <div class="prio-item ${p.active ? "active" : "locked"}">
             <div class="prio-head">
               <span>${p.active ? "🔥 " : "🔒 "}${escapeHtml(p.title)}</span>
-              <span class="prio-nums">${p.done_game_lines.toLocaleString()} / ${p.total_game_lines.toLocaleString()} (${pct.toFixed(2)}%)</span>
+              <span class="prio-nums">${effGameDone.toLocaleString()} / ${p.total_game_lines.toLocaleString()} (${pct.toFixed(2)}%)</span>
             </div>
-            <div class="track"><div class="fill" style="width:${Math.min(100, Math.max(pct, p.done_game_lines ? 0.5 : 0)).toFixed(2)}%; background:${fillCol}"></div></div>
+            <div class="track"><div class="fill" style="width:${Math.min(100, Math.max(pct, effGameDone ? 0.5 : 0)).toFixed(2)}%; background:${fillCol}"></div></div>
             ${extra}
           </div>`;
       })
@@ -888,10 +913,11 @@
         : "";
 
     const sb = $("selected-shard-banner");
-    sb.innerHTML = `📌 בלוק פעיל: <strong>${sh.id}</strong> (קוד: <code>${sh.code}</code>) — <strong>${shardRows.length}</strong> שורות להשלמה (שמירה מקומית: ${translations.size} שורות)${partialNote}${claimNote}`;
+    sb.innerHTML = `📌 בלוק פעיל: <strong>${sh.id}</strong> (קוד: <code>${sh.code}</code>) — <strong>${shardRows.length}</strong> שורות להשלמה (שמירה מקומית: <span id="banner-local-cnt">${translations.size}</span> שורות)${partialNote}${claimNote}`;
     sb.classList.add("show");
 
-    $("btn-start").disabled = shardRows.length === 0;
+    lastUploadedCount = 0;
+    $("btn-start").disabled = running || shardRows.length === 0;
     const clearBtn = $("btn-clear-local");
     if (clearBtn) clearBtn.disabled = false;
     updateRunMetrics();
@@ -910,6 +936,8 @@
       : "מוכן להפעלה אוטומטית";
     $("run-progress-nums").textContent = `${done} / ${total} (${pct.toFixed(1)}%)`;
     $("run-progress-fill").style.width = `${pct.toFixed(1)}%`;
+    const blc = $("banner-local-cnt");
+    if (blc) blc.textContent = done;
 
     $("m-done").textContent = done;
     $("m-rem").textContent = rem;
@@ -1022,7 +1050,33 @@
 
     const batchSize = parseInt($("batch-size")?.value || "40", 10) || 40;
     let consecutive429 = 0;
+    let consecutive503 = 0;
     const failedModelsThisRun = new Set();
+
+    function pickNextHealthyModel(curModel) {
+      if (currentProvider === "custom" || userManualModelOverride) return null;
+      const livePool = liveDiscoveredModels[currentProvider] || PROVIDERS[currentProvider]?.models || [];
+      // 1st priority: healthy models that did NOT fail probe and have NOT failed this run
+      const fresh = livePool.find(
+        (m) => m.id !== curModel && !failedModelsThisRun.has(m.id) && !probeFailedModels.has(m.id)
+      );
+      if (fresh) return fresh;
+      // 2nd priority: any other model not yet failed in this run
+      return livePool.find((m) => m.id !== curModel && !failedModelsThisRun.has(m.id)) || null;
+    }
+
+    async function waitForInternetReconnect() {
+      $("m-state").textContent = "📡 ממתין לאינטרנט...";
+      logLine("Network offline detected — waiting automatically for internet to reconnect (all local progress is safe)...");
+      while (running && !paused && !navigator.onLine) {
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+      if (running && !paused) {
+        logLine("Internet reconnected! Resuming translation automatically...");
+        $("m-state").textContent = `מתרגם ${selectedShard.id}...`;
+      }
+      return running && !paused;
+    }
 
     while (running && !paused) {
       $("m-state").textContent = `נועל ${selectedShard.id}...`;
@@ -1075,8 +1129,13 @@
         logLine(`[${selectedShard.id}] Sending batch of ${batch.length} lines via ${currentProvider}/${getActiveModel()}...`);
 
         try {
+          if (!navigator.onLine) {
+            const backOnline = await waitForInternetReconnect();
+            if (!backOnline) break;
+          }
           const res = await callProviderLLM(buildTranslationPrompt(batch));
           consecutive429 = 0;
+          consecutive503 = 0;
           totalTokensUsed += res.tokens || 0;
 
           const parsed = parseJsonArrayRobust(res.text);
@@ -1160,15 +1219,40 @@
             continue;
           }
 
+          if (kind === "overloaded") {
+            consecutive503++;
+            retryCount++;
+            updateRunMetrics();
+            if (consecutive503 >= 2) {
+              const curM = getActiveModel();
+              failedModelsThisRun.add(curM);
+              const fallback = pickNextHealthyModel(curM);
+              if (fallback) {
+                consecutive503 = 0;
+                $("model-select").value = fallback.id;
+                localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
+                detectedTierText = "⚡ עבר אוטומטית ממודל עמוס (503)";
+                detectedTierKind = "free";
+                updateActiveModelBar();
+                logLine(`High demand (503 x2) on ${curM} — automatically switching to ${fallback.id} to stay fast!`);
+                await new Promise((r) => setTimeout(r, 1000));
+                continue;
+              }
+            }
+            logLine(`Server high demand (503 #${consecutive503}) on ${getActiveModel()} — waiting 8s...`);
+            const okWait = await sleepCountdown(8, "שרת עמוס (503)");
+            if (!okWait) break;
+            $("m-state").textContent = `מתרגם ${selectedShard.id}...`;
+            continue;
+          }
+
           if (kind === "quota_exhausted") {
-            // Smart fallback: if a higher-tier model hit daily/zero quota, step down cleanly to next working fast model!
+            // Smart fallback: if a higher-tier model hit daily/zero quota, step down cleanly to next healthy fast model!
             const curM = getActiveModel();
             failedModelsThisRun.add(curM);
-            const livePool = liveDiscoveredModels[currentProvider] || PROVIDERS[currentProvider]?.models || [];
-            const fallback = currentProvider !== "custom" && !userManualModelOverride
-              ? livePool.find((m) => !failedModelsThisRun.has(m.id))
-              : null;
-            if (fallback && failedModelsThisRun.size <= 3) {
+            const fallback = pickNextHealthyModel(curM);
+            if (fallback && failedModelsThisRun.size <= 5) {
+              consecutive503 = 0;
               $("model-select").value = fallback.id;
               localStorage.setItem(`g6he_model_${currentProvider}`, fallback.id);
               detectedTierText = "⚡ עבר אוטומטית למודל המשך פנוי";
@@ -1200,6 +1284,12 @@
             showBanner("err-banner", `❌ <strong>שגיאת מפתח API:</strong> ${escapeHtml(msg)}`);
             logLine(`AUTH ERROR: ${msg}`);
             break;
+          }
+
+          if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(msg)) {
+            const backOnline = await waitForInternetReconnect();
+            if (!backOnline) break;
+            continue;
           }
 
           retryCount++;
@@ -1243,6 +1333,11 @@
     if (paused && !quotaStopped) {
       $("m-state").textContent = "מושהה ⏸";
       logLine(`Paused cleanly at ${selectedShard?.id} (${translations.size}/${shardRows.length} lines).`);
+      // Auto-checkpoint PARTIAL to Google Drive on Pause so 0 lines are lost AND the lock releases immediately!
+      if (DRIVE_RELAY_URL && selectedShard && translations.size > lastUploadedCount) {
+        logLine(`Auto-saving PARTIAL checkpoint (${translations.size}/${shardRows.length}) to Drive & releasing lock...`);
+        await autoUploadToDrive(buildSubmissionPayload());
+      }
     }
     $("btn-start").disabled = false;
     $("btn-pause").disabled = true;
@@ -1381,6 +1476,26 @@
       a.click();
       URL.revokeObjectURL(a.href);
       logLine(`Downloaded ${p.filename} (${p.statusStr}, ${p.done}/${p.total} lines).`);
+    });
+
+    // Auto-save PARTIAL & release lock if volunteer abruptly closes the tab / browser
+    window.addEventListener("pagehide", () => {
+      if (!DRIVE_RELAY_URL || !selectedShard || translations.size <= lastUploadedCount) return;
+      const p = buildSubmissionPayload();
+      if (!p || p.done <= 0) return;
+      try {
+        const body = JSON.stringify({
+          action: "submit",
+          shard: selectedShard.id,
+          user: p.contrib,
+          status: p.statusStr,
+          done: p.done,
+          total: p.total,
+          content: p.content,
+        });
+        navigator.sendBeacon(DRIVE_RELAY_URL, new Blob([body], { type: "text/plain;charset=utf-8" }));
+        lastUploadedCount = p.done;
+      } catch (_) {}
     });
   }
 
