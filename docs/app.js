@@ -436,11 +436,12 @@
       "1. Translate EVERY line into natural, sharp, spoken Israeli Hebrew (cinematic/street register — NEVER stiff or literal English idioms; e.g. adapt slang naturally and keep subtitles concise for on-screen reading).\n" +
       "2. Lines are ordered consecutively by scene: use surrounding lines to keep conversation flow, tone, and speaker/listener gender (masculine vs feminine verbs & pronouns) 100% consistent.\n" +
       "3. PRESERVE EVERY control tag VERBATIM in the exact right position: ~sl:...~, ~n~, ~tone~, ~t~, ~b~, ~s~, ~o~, ~r~, ~COLOR_...~, ~INPUT_...~, ~BLIP_...~, ~1~, ~2~, ~1$~, ~a~, <b>, </b>.\n" +
-      "4. Output normal logical Hebrew UTF-8 (do NOT reverse letters).\n" +
-      "5. Keep names consistent with this glossary:\n" +
+      '4. Preserve quotation marks ("...") around quoted speech, nicknames, or sarcasm (e.g. "mami" -> "מאמי") as normal single double-quotes — translate the words inside cleanly without dropping quotes or doubling them.\n' +
+      "5. Output normal logical Hebrew UTF-8 (do NOT reverse letters).\n" +
+      "6. Keep names consistent with this glossary:\n" +
       glossaryText +
       "\n\n" +
-      '6. Respond ONLY with a valid JSON array (no markdown fences, no commentary): [{"h":"<8-char-hash>","he":"<Hebrew>"}]\n' +
+      '7. Respond ONLY with a valid JSON array (no markdown fences, no commentary): [{"h":"<8-char-hash>","he":"<Hebrew>"}]\n' +
       `Translate all ${batchRows.length} lines below:\n\n` +
       lines
     );
@@ -908,12 +909,8 @@
     for (let i = 1; i < lines.length; i++) {
       const parts = lines[i].split("\t");
       if (parts.length >= 3) {
-        // Unwrap RFC-4180 CSV quotes emitted by Python csv.writer when English text contains double quotes
-        let rawTxt = parts.slice(2).join("\t");
-        if (rawTxt.length >= 2 && rawTxt.startsWith('"') && rawTxt.endsWith('"')) {
-          rawTxt = rawTxt.slice(1, -1).replace(/""/g, '"');
-        }
-        shardRows.push({ hash: parts[0].trim().toLowerCase(), table: parts[1].trim(), text: rawTxt });
+        // Shards are raw unquoted TSV — preserve all real in-game speech quotes verbatim!
+        shardRows.push({ hash: parts[0].trim().toLowerCase(), table: parts[1].trim(), text: parts.slice(2).join("\t") });
       }
     }
 

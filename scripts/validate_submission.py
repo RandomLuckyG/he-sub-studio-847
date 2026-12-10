@@ -37,11 +37,14 @@ def validate_submission(repo_root: Path, sub_path: Path) -> int:
         return 1
 
     master: dict[str, str] = {}
-    with master_path.open("r", encoding="utf-8", newline="") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
-            h = (row.get("hash") or "").strip().lower()
+    for idx, ln in enumerate(master_path.read_text(encoding="utf-8", errors="replace").splitlines()):
+        if idx == 0 or not ln:
+            continue
+        parts = ln.split("\t", 2)
+        if len(parts) >= 3:
+            h = parts[0].strip().lower()
             if h:
-                master[h] = row.get("text") or ""
+                master[h] = parts[2]
 
     meta: dict[str, str] = {}
     data_lines = []

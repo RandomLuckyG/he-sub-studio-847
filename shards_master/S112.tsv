@@ -43,7 +43,7 @@ f38aa7dd	0079	Set off a fire alarm, got 'em all outside.
 f848c7a0	0079	~sl:0:1.64~This is threatening behavior.~sl:0.08~Please move away, or I'm calling the police!
 a92dc7d8	0079	Sure, I got some time.
 4045480d	0079	Over there, away from the building.
-38a43ac1	0079	"""~sl:0:2.17~Actually, no. Not """"all good.""""~sl:0.13~The delivery guy set off the alarm."""
+38a43ac1	0079	~sl:0:2.17~Actually, no. Not "all good."~sl:0.13~The delivery guy set off the alarm.
 3d682844	0079	That's okay. I appreciate you letting me know.
 7ec40817	0079	You guys get out first.
 851e885c	0079	Shit. C'mon.
@@ -329,7 +329,7 @@ f2469a92	0079	~sl:0:1.86~Hey, I'm assuming you know already~sl:0.04:2.43~that yo
 142a1b5b	0079	Shut up and do exactly what I tell you.
 e69c7b28	0079	~sl:0:2.21~Andrea, think we got a problem.~sl:0.16~This thing's not working. I'm at the front desk.
 88c0fb66	0079	Erm, did you guys get Deborah's message?
-ec01db50	0079	"""~sl:0:2.69~Has anyone seen my """"I'm The Boss"""" mug?~sl:0.23:1.83~My mom got it for me.~sl:0.48~She doesn't know I what I do..."""
+ec01db50	0079	~sl:0:2.69~Has anyone seen my "I'm The Boss" mug?~sl:0.23:1.83~My mom got it for me.~sl:0.48~She doesn't know I what I do...
 e8331b2a	0079	Hey, I'm still in the lobby.
 8b683b5c	0079	Exactly why I never order delivery.
 0110b983	0079	Not yet.
@@ -436,7 +436,7 @@ e41a4323	0872	Oh, oh! Just get us there, okay?
 a3b5035d	0872	We should put on a song for this!
 0b21634c	0872	Yes, thank you so much for ruining the party!
 9c0bc304	0872	You have a little crush, I think!
-89d7630b	0872	"""~sl:0:2.16~My cousin back home, she DM'ed me.~sl:0:3.87~""""Oh cugino, help me please, you have to get me there too.”~sl:0:4.68~No! You want this life? You must only do two things for it,~sl:0~work hard and be cool. I cannot help anyone with this."""
+89d7630b	0872	~sl:0:2.16~My cousin back home, she DM'ed me.~sl:0:3.87~"Oh cugino, help me please, you have to get me there too.”~sl:0:4.68~No! You want this life? You must only do two things for it,~sl:0~work hard and be cool. I cannot help anyone with this.
 5781237b	0872	Ahh thank you for your money, bro.
 753a23d9	0872	Who is-? Ah, it's you! Must be feelin' good, ah?
 cf7183d7	0872	I have nothing to say to this.
