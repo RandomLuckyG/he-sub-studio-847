@@ -909,6 +909,8 @@
             `<li><span>${idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`} ${escapeHtml(name)}</span><span class="lb-lines">${lines.toLocaleString()} שורות</span></li>`
         )
         .join("");
+    } else {
+      lb.innerHTML = '<li style="color:var(--muted)">עדיין אין תרומות קהילתיות — תהיה הראשון!</li>';
     }
     $("manifest-updated").textContent = `עודכן לאחרונה: ${manifest.updated_at} | ריפו: ${manifest.repo || "local"}`;
   }

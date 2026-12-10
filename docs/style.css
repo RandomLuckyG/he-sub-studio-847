@@ -232,3 +232,30 @@ table.preview td.h { font-family: Consolas, monospace; color: var(--teal); direc
 }
 .hidden { display: none !important; }
 a { color: var(--cyan); }
+
+/* Loading Spinners (Story Progress + Leaderboard) */
+.loading-spinner-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 112px;
+}
+.lb-list li.lb-loading {
+  justify-content: center;
+  background: transparent;
+  border-color: transparent;
+  min-height: 112px;
+}
+.loading-spinner {
+  width: 30px;
+  height: 30px;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--pink);
+  border-right-color: var(--cyan);
+  border-radius: 50%;
+  display: inline-block;
+  animation: g6-spin 0.75s linear infinite;
+}
+@keyframes g6-spin {
+  to { transform: rotate(360deg); }
+}
