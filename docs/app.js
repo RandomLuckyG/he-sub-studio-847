@@ -647,16 +647,24 @@
           const data = await r.json();
           if (data && data.ok) {
             const nowMs = Date.now();
+            const manifestTs = manifest?.updated_at ? Date.parse(manifest.updated_at) : 0;
             for (const [sid, info] of Object.entries(data.claims || {})) {
               const ts = info.ts || nowMs;
               if (nowMs - ts > CLAIM_EXPIRY_MS) continue; // Auto-expire stale locks after 20 minutes
               activeClaims.set(sid, { user: info.user || "מתנדב", url: "", createdAt: ts });
             }
             for (const [sid, info] of Object.entries(data.submitted || {})) {
+              // Ignore Relay submissions older than the latest sync_community.bat (already merged or deliberately rejected!)
+              if (manifestTs && info?.ts && info.ts < manifestTs) continue;
               relaySubmitted.set(sid, info);
             }
-            relayLeaderboard = data.leaderboard || {};
-            logLine(`Synced Drive Relay: ${activeClaims.size} active lock(s), ${relaySubmitted.size} live upload(s).`);
+            relayLeaderboard = {};
+            for (const sub of relaySubmitted.values()) {
+              const u = String(sub.last_user || "").trim();
+              if (!u || u.startsWith("_")) continue;
+              relayLeaderboard[u] = (relayLeaderboard[u] || 0) + (Number(sub.done) || 0);
+            }
+            logLine(`Synced Drive Relay: ${activeClaims.size} active lock(s), ${relaySubmitted.size} live post-sync upload(s).`);
           }
         }
       } catch (e) {
@@ -830,7 +838,7 @@
     }
     for (const [name, cnt] of Object.entries(relayLeaderboard || {})) {
       if (name.startsWith("_")) continue; // hide internal self-test markers
-      combinedLb.set(name, Math.max(combinedLb.get(name) || 0, Number(cnt) || 0));
+      combinedLb.set(name, (combinedLb.get(name) || 0) + (Number(cnt) || 0));
     }
     const sortedLb = [...combinedLb.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
     if (sortedLb.length > 0) {
