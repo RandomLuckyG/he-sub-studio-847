@@ -369,51 +369,60 @@
       liveList = (PROVIDERS[currentProvider]?.models || []).slice();
     }
 
-    // Build top-down fast+quality probe queue (up to 8 candidates so Free keys smoothly skip Paid Neon/Carbon -> Hydrogen -> Flash!)
+    // Build top-down fast+quality probe queue (up to 9 candidates so Free keys smoothly skip Paid Neon/Carbon -> Hydrogen -> Flash!)
     overloadedModels.clear();
     quotaExhaustedModels.clear();
     const candidates = liveList.slice(0, 9);
     let hitPaidLimit = false;
     let lastErr = "אין מודל פעיל זמין";
 
+    const tryProbeCandidate = async (cand, label) => {
+      setStatus("var(--cyan)", label);
+      const res = await callProviderLLM(testPrompt, cand.id, 12000);
+      const arr = parseJsonArrayRobust(res.text);
+      if (arr && arr.length >= 1) {
+        $("model-select").value = cand.id;
+        localStorage.setItem(`g6he_model_${currentProvider}`, cand.id);
+        lastProbedKeySig = `${currentProvider}:${key}`;
+        userManualModelOverride = false;
+
+        const isPaidWin = !hitPaidLimit && (currentProvider !== "gemini" || cand.tier === "paid" || cand.score >= 950);
+        if (currentProvider === "gemini") {
+          detectedTierKind = isPaidWin ? "paid" : "free";
+          detectedTierText = isPaidWin
+            ? "🏆 הכי איכותי ומהיר (Pro / Premium)"
+            : "⭐ המודל החינמי האיכותי והמהיר ביותר";
+        } else {
+          detectedTierKind = "paid";
+          detectedTierText = "🏆 הכי איכותי ומהיר למפתח שלך";
+        }
+        updateActiveModelBar();
+        showBanner(null, "");
+        if (!running && $("m-state")) $("m-state").textContent = "מוכן ✅";
+        setStatus(
+          "var(--teal)",
+          `✅ מוכן! נבחר אוטומטית: ${cand.id} (${detectedTierText} מתוך ${liveList.length} מודלים)`
+        );
+        logLine(`Auto-selected best fast+quality model: ${currentProvider}/${cand.id}.`);
+        return true;
+      }
+      return false;
+    };
+
     for (let i = 0; i < candidates.length; i++) {
       const cand = candidates[i];
-      setStatus("var(--cyan)", `בודק מודל איכותי #${i + 1}: ${cand.id}...`);
       try {
-        const res = await callProviderLLM(testPrompt, cand.id, 12000);
-        const arr = parseJsonArrayRobust(res.text);
-        if (arr && arr.length >= 1) {
-          $("model-select").value = cand.id;
-          localStorage.setItem(`g6he_model_${currentProvider}`, cand.id);
-          lastProbedKeySig = `${currentProvider}:${key}`;
-          userManualModelOverride = false;
-
-          const isPaidWin = !hitPaidLimit && (currentProvider !== "gemini" || cand.tier === "paid" || cand.score >= 950);
-          if (currentProvider === "gemini") {
-            detectedTierKind = isPaidWin ? "paid" : "free";
-            detectedTierText = isPaidWin
-              ? "🏆 הכי איכותי ומהיר (Pro / Premium)"
-              : "⭐ המודל החינמי האיכותי והמהיר ביותר";
-          } else {
-            detectedTierKind = "paid";
-            detectedTierText = "🏆 הכי איכותי ומהיר למפתח שלך";
-          }
-          updateActiveModelBar();
-          setStatus(
-            "var(--teal)",
-            `✅ מוכן! נבחר אוטומטית: ${cand.id} (${detectedTierText} מתוך ${liveList.length} מודלים)`
-          );
-          logLine(`Auto-selected best fast+quality model: ${currentProvider}/${cand.id} (probed ${i + 1}/${candidates.length}).`);
+        if (await tryProbeCandidate(cand, `בודק מודל איכותי #${i + 1}: ${cand.id}...`)) {
           return { ok: true, model: cand.id };
         }
       } catch (e) {
         lastErr = e?.message || String(e);
-        if (e?.kind === "overloaded" || /high demand|overloaded|503|unavailable/i.test(lastErr)) {
+        if (e?.kind === "overloaded" || /high demand|overloaded|503|unavailable|timeout/i.test(lastErr)) {
           overloadedModels.set(cand.id, Date.now());
         } else {
           quotaExhaustedModels.add(cand.id);
         }
-        if (e?.kind === "quota_exhausted" || /limit:\s*0|billing|tier/i.test(lastErr)) {
+        if (e?.kind === "quota_exhausted" || /limit:\s*0|billing|tier|free_tier|quota/i.test(lastErr)) {
           hitPaidLimit = true;
         }
         // Note: key already passed /models; a 403/404/429/503 on one model just means skip to next model!
@@ -421,8 +430,42 @@
       }
     }
 
+    // If any unlocked model only hit temporary 503 high demand (e.g. gemini-4-hydrogen), retry it once after 3s!
+    if (overloadedModels.size > 0) {
+      const retryCands = candidates.filter((c) => overloadedModels.has(c.id));
+      setStatus("var(--amber)", `⏳ ${retryCands[0].id} בעומס רגעי — מנסה שוב אוטומטית בעוד 3 שניות...`);
+      await new Promise((r) => setTimeout(r, 3000));
+      for (const cand of retryCands) {
+        try {
+          if (await tryProbeCandidate(cand, `בודק שוב את ${cand.id} לאחר המתנה...`)) {
+            overloadedModels.delete(cand.id);
+            return { ok: true, model: cand.id };
+          }
+        } catch (e) {
+          lastErr = e?.message || String(e);
+          logLine(`Probe retry skipped ${cand.id}: ${lastErr.slice(0, 120)}`);
+        }
+      }
+      const busyNames = retryCands.map((c) => c.id).join(", ");
+      const friendlyHtml =
+        `⏳ <strong>המודל הפנוי במפתח (<code>${escapeHtml(busyNames)}</code>) בעומס רגעי בשרתי גוגל (503 High Demand)</strong> — המפתח תקין לגמרי!<br>` +
+        `לחץ שוב על <b>התחל תרגום אוטומטי</b> בעוד כמה שניות (שאר המודלים במפתח כבר סיימו מכסה יומית).`;
+      setStatus("var(--amber)", `⏳ ${busyNames} בעומס רגעי (503) — לחץ שוב בעוד כמה שניות.`);
+      return { ok: false, kind: "overloaded", error: lastErr, friendlyHtml };
+    }
+
+    const isFreeQuota = /free_tier|limit:\s*20|limit:\s*0|quota|exceeded|billing|rate-limit/i.test(lastErr);
+    if (isFreeQuota) {
+      const friendlyHtml =
+        `🟠 <strong>נגמרה המכסה היומית (Quota) במפתח ה-API הזה!</strong> (המפתח תקין, והאתר לא נחסם ב-15% — זו מכסת גוגל על המפתח עצמו).<br>` +
+        `💡 <b>שים לב:</b> מנוי Gemini Pro / Google AI Pro נפרד ממכסת ה-API ב-Google AI Studio — בלי חיבור <b>Billing (Pay-as-you-go)</b> לפרויקט ב-AI Studio, גוגל מגבילה את המפתח ל-<b>Free Tier</b> (20 בקשות ביום למודל, וללא גישה ל-<code>gemini-4-neon</code>).<br>` +
+        `אפשר לחבר Billing ב-<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, או להמתין לאיפוס היומי / להדביק מפתח מחשבון אחר.`;
+      setStatus("var(--amber)", "🟠 נגמרה המכסה היומית (Free Tier) של מפתח זה — חבר Billing ב-AI Studio או החלף מפתח.");
+      return { ok: false, kind: "quota", error: lastErr, friendlyHtml };
+    }
+
     setStatus("var(--red)", `❌ לא נמצא מודל זמין במפתח זה: ${lastErr}`);
-    return { ok: false, error: lastErr };
+    return { ok: false, kind: "auth", error: lastErr, friendlyHtml: `❌ ${escapeHtml(lastErr)}` };
   }
 
   function getActiveModel() {
@@ -653,12 +696,14 @@
     relayLeaderboard = {};
 
     // 1. Live Google Drive Relay state (if configured)
+    let relaySynced = false;
     if (DRIVE_RELAY_URL) {
       try {
         const r = await fetch(`${DRIVE_RELAY_URL}?action=state&t=${Date.now()}`, { redirect: "follow" });
         if (r.ok) {
           const data = await r.json();
           if (data && data.ok) {
+            relaySynced = true;
             const nowMs = Date.now();
             const manifestTs = manifest?.updated_at ? Date.parse(manifest.updated_at) : 0;
             for (const [sid, info] of Object.entries(data.claims || {})) {
@@ -685,8 +730,8 @@
       }
     }
 
-    // 2. Also sync GitHub Issues claims (works with zero backend)
-    if (!manifest || !manifest.repo) return;
+    // 2. GitHub Issues claims fallback (only needed when Drive Relay is unavailable)
+    if (relaySynced || !manifest || !manifest.repo) return;
     try {
       const url = `https://api.github.com/repos/${manifest.repo}/issues?labels=claim&state=open&per_page=100`;
       const resp = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
@@ -1175,8 +1220,16 @@
       const probe = await autoSelectBestModel($("test-key-status"));
       if (!probe.ok) {
         running = false;
-        $("m-state").textContent = "שגיאת מפתח ❌";
-        showBanner("err-banner", `❌ ${escapeHtml(probe.error)}`);
+        if (probe.kind === "quota") {
+          $("m-state").textContent = "מכסה נגמרה 🟠";
+          showBanner("quota-banner", probe.friendlyHtml || `🟠 ${escapeHtml(probe.error)}`);
+        } else if (probe.kind === "overloaded") {
+          $("m-state").textContent = "עומס זמני ⏳";
+          showBanner("quota-banner", probe.friendlyHtml || `⏳ ${escapeHtml(probe.error)}`);
+        } else {
+          $("m-state").textContent = "שגיאת מפתח ❌";
+          showBanner("err-banner", probe.friendlyHtml || `❌ ${escapeHtml(probe.error)}`);
+        }
         $("btn-start").disabled = false;
         return;
       }
@@ -1282,6 +1335,7 @@
       let effectiveConcurrency = Math.max(1, Math.min(30, parseInt($("concurrency-select")?.value || "2", 10) || 2));
       const inFlightHashes = new Set();
       let pauseUntilMs = 0;
+      let last429HandledMs = 0;
       let shardFinishedCleanly = false;
       $("m-state").textContent = `מתרגם ${selectedShard.id} (${effectiveConcurrency}x)...`;
       logLine(`[${selectedShard.id}] Starting parallel worker pool: ${effectiveConcurrency}x concurrent batches (batchSize=${batchSize}).`);
@@ -1425,6 +1479,13 @@
             const msg = err?.message || String(err);
 
             if (kind === "rate_limit") {
+              // Debounce parallel 429 waves: if a sibling worker JUST handled this same RPM burst, wait with it instead of cascading!
+              const now429 = Date.now();
+              if (now429 - last429HandledMs < 3500) {
+                await waitSharedCooldown();
+                continue;
+              }
+              last429HandledMs = now429;
               // Adaptive safety: smoothly reduce concurrency if hitting 429 RPM!
               if (effectiveConcurrency > 1) {
                 effectiveConcurrency =
@@ -1432,9 +1493,10 @@
                     ? Math.max(1, Math.floor(effectiveConcurrency * 0.7))
                     : effectiveConcurrency - 1;
                 logLine(`${tag} 429 Rate Limit — stepping down parallel workers to ${effectiveConcurrency}x automatically!`);
-                pauseUntilMs = Math.max(pauseUntilMs, Date.now() + 8000);
+                pauseUntilMs = Math.max(pauseUntilMs, now429 + 8000);
                 retryCount++;
                 updateRunMetrics();
+                await waitSharedCooldown();
                 continue;
               }
               consecutive429++;
@@ -1460,7 +1522,7 @@
               retryCount++;
               updateRunMetrics();
               logLine(`${tag} Rate limit (429 #${consecutive429}): waiting ${waitSec}s before auto-resume...`);
-              pauseUntilMs = Math.max(pauseUntilMs, Date.now() + waitSec * 1000);
+              pauseUntilMs = Math.max(pauseUntilMs, now429 + waitSec * 1000);
               await waitSharedCooldown();
               continue;
             }
