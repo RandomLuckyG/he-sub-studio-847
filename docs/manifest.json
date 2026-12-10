@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-10T12:27:33Z",
+  "updated_at": "2026-12-10T12:37:00Z",
   "repo": "RandomLuckyG/he-sub-studio-847",
   "active_priority": 1,
   "priorities": [
@@ -10,9 +10,9 @@
       "title": "עדיפות 1 — כתוביות עלילה ראשית (Story Gameplay)",
       "active": true,
       "total_game_lines": 247988,
-      "done_game_lines": 38090,
+      "done_game_lines": 39284,
       "community_total_unique": 173957,
-      "community_done_unique": 3457
+      "community_done_unique": 4457
     },
     {
       "id": 2,
@@ -34,7 +34,7 @@
   "leaderboard": [
     {
       "name": "RandomLuckyG",
-      "lines": 3457
+      "lines": 4457
     }
   ],
   "shards": [
@@ -5408,10 +5408,12 @@
         "0307"
       ],
       "total": 500,
-      "done": 0,
-      "remaining": 500,
-      "status": "todo",
-      "contributors": []
+      "done": 500,
+      "remaining": 0,
+      "status": "done",
+      "contributors": [
+        "RandomLuckyG"
+      ]
     },
     {
       "id": "S342",
@@ -5425,10 +5427,12 @@
         "0374"
       ],
       "total": 500,
-      "done": 0,
-      "remaining": 500,
-      "status": "todo",
-      "contributors": []
+      "done": 500,
+      "remaining": 0,
+      "status": "done",
+      "contributors": [
+        "RandomLuckyG"
+      ]
     },
     {
       "id": "S343",
