@@ -22,33 +22,37 @@
       label: 'מפתח Gemini API (<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">הוצא מפתח ב-15 שניות</a>)',
       placeholder: "AIzaSy... / AQ...",
       models: [
-        { id: "gemini-4-neon", name: "gemini-4-neon (🏆 Gemini 4 Neon — Pro בתשלום, איכות עלית!)", score: 1030, tier: "paid" },
-        { id: "gemini-4-hydrogen", name: "gemini-4-hydrogen (🏆 Gemini 4 Hydrogen — חינמי/Pro, מהיר ואיכותי!)", score: 1015, tier: "best" },
-        { id: "gemini-3.8-flash", name: "gemini-3.8-flash (⭐ Flash 3.8 — מהיר + איכות גבוהה)", score: 1000, tier: "best" },
-        { id: "gemini-3.7-flash", name: "gemini-3.7-flash (⭐ Flash 3.7 — מהיר + איכות גבוהה)", score: 985, tier: "best" },
-        { id: "gemini-3.6-flash", name: "gemini-3.6-flash (⭐ Flash 3.6 — מהיר מאוד + איכות גבוהה)", score: 975, tier: "best" },
-        { id: "gemini-3.5-flash", name: "gemini-3.5-flash (⭐ Flash 3.5 — מהיר + איכות גבוהה)", score: 950, tier: "best" },
-        { id: "gemini-3-flash-preview", name: "gemini-3-flash-preview (⭐ Flash 3 — איכות גבוהה, גיבוי)", score: 910, tier: "best" },
-        { id: "gemini-4-carbon", name: "gemini-4-carbon (🏆 Gemini 4 Carbon — Pro בתשלום, מקסימום איכות)", score: 890, tier: "paid" },
+        { id: "gemini-4-neon", name: "1. gemini-4-neon (🏆 Pro בתשלום — איכות עלית + מהיר)", score: 1050, tier: "paid" },
+        { id: "gemini-4-hydrogen", name: "2. gemini-4-hydrogen (🏆 חינמי/Pro — Gemini 4 מהיר)", score: 1035, tier: "best" },
+        { id: "gemini-4-carbon", name: "3. gemini-4-carbon (🏆 Pro בתשלום — הכי חכם)", score: 1020, tier: "paid" },
+        { id: "gemini-3.8-flash", name: "4. gemini-3.8-flash (⭐ Flash 3.8 — מהיר + איכות גבוהה)", score: 1000, tier: "best" },
+        { id: "gemini-3.7-flash", name: "5. gemini-3.7-flash (⭐ Flash 3.7 — מהיר + איכות גבוהה)", score: 985, tier: "best" },
+        { id: "gemini-3.6-flash", name: "6. gemini-3.6-flash (⭐ Flash 3.6 — מהיר מאוד)", score: 975, tier: "best" },
+        { id: "gemini-3.5-flash", name: "7. gemini-3.5-flash (⭐ Flash 3.5 — מהיר + איכות גבוהה)", score: 950, tier: "best" },
+        { id: "gemini-3.1-pro-preview", name: "8. gemini-3.1-pro-preview (🏆 Pro בתשלום — גיבוי)", score: 930, tier: "paid" },
+        { id: "gemini-3-flash-preview", name: "9. gemini-3-flash-preview (⭐ Flash 3 — גיבוי)", score: 910, tier: "best" },
       ],
     },
     openai: {
       label: 'מפתח OpenAI API (<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>)',
       placeholder: "sk-...",
       models: [
-        { id: "gpt-6.2-sol", name: "gpt-6.2-sol (🏆 Pro מהיר + איכות גבוהה)", score: 1000, tier: "paid" },
-        { id: "gpt-6.1-terra", name: "gpt-6.1-terra (⭐ מהיר + טבעי לעברית)", score: 960, tier: "paid" },
-        { id: "gpt-5.4", name: "gpt-5.4 (⭐ איכות גבוהה — גיבוי)", score: 880, tier: "paid" },
-        { id: "gpt-6.2-astra", name: "gpt-6.2-astra (כבד / חושב ארוך — ידני בלבד)", score: 650, tier: "paid" },
+        { id: "gpt-6.2-sol", name: "1. gpt-6.2-sol (🏆 Pro בתשלום — מהיר + איכות עלית)", score: 1040, tier: "paid" },
+        { id: "gpt-6.1-terra", name: "2. gpt-6.1-terra (🏆 Pro בתשלום — מהיר וטבעי לעברית)", score: 1010, tier: "paid" },
+        { id: "gpt-6.2-astra", name: "3. gpt-6.2-astra (🏆 Pro בתשלום — Flagship מקסימום איכות)", score: 980, tier: "paid" },
+        { id: "gpt-6.1-sol", name: "4. gpt-6.1-sol (⭐ Pro בתשלום — גיבוי)", score: 950, tier: "paid" },
+        { id: "gpt-5.4", name: "5. gpt-5.4 (⭐ Pro בתשלום — גיבוי)", score: 910, tier: "paid" },
       ],
     },
     claude: {
       label: 'מפתח Anthropic Claude API (<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>)',
       placeholder: "sk-ant-...",
       models: [
-        { id: "claude-sonnet-5-5", name: "claude-sonnet-5-5 (🏆 Pro מהיר + איכות עלית לעברית!)", score: 1000, tier: "paid" },
-        { id: "claude-sonnet-4-5", name: "claude-sonnet-4-5 (⭐ איכות עלית — גיבוי)", score: 880, tier: "paid" },
-        { id: "claude-opus-5-5", name: "claude-opus-5-5 (כבד / יקר יותר — ידני בלבד)", score: 700, tier: "paid" },
+        { id: "claude-sonnet-5-5", name: "1. claude-sonnet-5-5 (🏆 Pro בתשלום — מהיר + איכות עלית לעברית!)", score: 1040, tier: "paid" },
+        { id: "claude-opus-5-5", name: "2. claude-opus-5-5 (🏆 Pro בתשלום — Flagship)", score: 1010, tier: "paid" },
+        { id: "claude-fable-5-2", name: "3. claude-fable-5-2 (🏆 Pro בתשלום — Ultra)", score: 980, tier: "paid" },
+        { id: "claude-sonnet-4-6", name: "4. claude-sonnet-4-6 (⭐ Pro בתשלום — גיבוי)", score: 940, tier: "paid" },
+        { id: "claude-sonnet-4-5", name: "5. claude-sonnet-4-5 (⭐ Pro בתשלום — גיבוי)", score: 910, tier: "paid" },
       ],
     },
     custom: {
@@ -368,7 +372,7 @@
     // Build top-down fast+quality probe queue (up to 8 candidates so Free keys smoothly skip Paid Neon/Carbon -> Hydrogen -> Flash!)
     overloadedModels.clear();
     quotaExhaustedModels.clear();
-    const candidates = liveList.slice(0, 8);
+    const candidates = liveList.slice(0, 9);
     let hitPaidLimit = false;
     let lastErr = "אין מודל פעיל זמין";
 
